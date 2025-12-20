@@ -1,0 +1,187 @@
+<analysis>An analysis of the user's request and the work performed by the previous agent has been completed. Here is a summary to help the next agent get up to speed quickly.
+
+**original_problem_statement:** The user wants to build a mobile-first UK voice accountant app called TaxWhisper.
+
+**PRODUCT REQUIREMENTS:**
+1.  **Tech Stack:** React (Vite/CRA), Tailwind, Supabase (Auth, Postgres, Edge Functions), Google Vertex AI, ElevenLabs.
+2.  **Initial Tasks:**
+    *   **SQL Schema:** Create tables for , , , and  with RLS policies.
+    *   **Edge Function ('ask-accountant'):** A Deno/TypeScript function to query Vertex AI (Gemini 1.5 Flash) using RAG for tax advice.
+    *   **Dashboard UI:** A  component to display deadlines and expenses.
+    *   **System Prompt:** A prompt for the ElevenLabs agent.
+    *   **Seed Data:** A SQL script to populate  and .
+3.  **New Mobile-First UI & Onboarding Flow:**
+    *   A splash screen, an auth page (Sign Up/Sign In), and a main app layout with a bottom navigation bar (Chat, Deadlines, Profile).
+    *   A multi-step onboarding wizard after sign-up:
+        1.  **Company Search:** Search for a company via the Companies House API.
+        2.  **Confirmation:** Display fetched company details for user confirmation.
+        3.  **Tax Specifics:** Ask for VAT registration and PAYE status.
+4.  **Integrations & Fixes:**
+    *   Integrate a Companies House API key to create and deploy a  Edge Function.
+    *   Implement a two-step fetch: after a user selects a company from search results, make a second API call with the  to get the full profile, including SIC codes and deadlines.
+    *   Add a view password toggle to the auth forms.
+    *   Gracefully handle microphone detection errors for the ElevenLabs voice feature.
+    *   **Conditional VAT Field:** In the onboarding wizard, if a user indicates they are VAT Registered, a new dropdown for selecting their VAT stagger group must appear and be required.
+
+**User's preferred language**: English
+
+**what currently exists?**
+The project is a Create-React-App frontend with a Supabase backend.
+- **Frontend:**
+    - A complete mobile-first UI flow has been created including a splash screen, auth page (with password toggle), and a multi-step onboarding wizard.
+    - The onboarding wizard successfully searches for companies using the  Edge Function.
+    - It implements the two-step fetch logic on the frontend to get full company details.
+    - Robust error handling for the ElevenLabs voice feature is in place, providing a text-input fallback if a microphone is not detected or permission is denied.
+    - An older  component exists but is currently superseded by the new mobile UI flow.
+- **Backend (Supabase):**
+    - SQL migration files for the initial schema and seed data are in .
+    - RLS policies are defined, including a policy that allows anonymous users to read the  table.
+    - Two Edge Functions have been created and deployed:
+        1.   (renamed from ): The main AI brain.
+        2.  : Fetches data from the Companies House API. The user's API key has been set as a secret.
+
+**Last working item**:
+- **Last item agent was working:** Implementing a conditional dropdown for VAT stagger groups in the onboarding wizard. The agent was adding the required state variables and was about to modify the JSX for conditional rendering in .
+- **Status:** IN PROGRESS
+- **Agent Testing Done:** N
+- **Which testing method agent to use?** screenshot tool
+- **User Testing Done:** N
+
+**All Pending/In progress Issue list**:
+- **Issue 1:** The  Edge Function is incomplete. (P0)
+- **Issue 2:** The onboarding flow does not transition to the main application view upon completion. (P1)
+- **Issue 3:** The main application tabs (Chat, Deadlines, Profile) are placeholders. (P1)
+
+**Issues Detail:**
+- **Issue 1:**
+    - **Description:** The frontend was updated to perform a two-step fetch: first search by name (), then fetch by . However, the  Edge Function in  was only written to handle the initial search by name. It does not contain the logic to handle a request with a  and fetch the full company profile from the corresponding Companies House endpoint.
+    - **Attempted fixes:** The agent fixed frontend logic and redeployed the backend function after fixing a syntax error, but did not add the required  block to the function's logic.
+    - **Next debug checklist:**
+        - View .
+        - Add a conditional block to check if the request body contains .
+        - If it does, call the Companies House Company Profile endpoint () instead of the search endpoint.
+        - Ensure the response is formatted consistently with the frontend's expectations.
+        - Redeploy the function using .
+    - **Why fix this issue and what will be achieved with the fix?** The onboarding flow's confirmation step will not display crucial data like SIC codes and incorporation dates until this is fixed. This is a critical part of the user's request.
+    - **Status:** NOT STARTED
+    - **Is recurring issue?** N
+    - **Should Test frontend/backend/both after fix?** Both
+    - **Blocked on other issue:** None
+
+- **Issue 2:**
+    - **Description:** After the final step of the , the user is not redirected to the  component. The flow currently ends without transitioning the user into the main application.
+    - **Attempted fixes:** None.
+    - **Next debug checklist:**
+        - In , at the end of the  or equivalent function in the final step, implement a redirect or state change in  to unmount the wizard and mount .
+    - **Why fix this issue and what will be achieved with the fix?** To provide a complete user journey from sign-up to application usage.
+    - **Status:** NOT STARTED
+    - **Is recurring issue?** N
+    - **Should Test frontend/backend/both after fix?** Frontend
+    - **Blocked on other issue:** None
+
+- **Issue 3:**
+    - **Description:** The components for the main app tabs (, , ) are currently placeholders with static content. They need to be implemented to fetch and display real user data from Supabase.
+    - **Attempted fixes:** None.
+    - **Next debug checklist:**
+        - Implement  to fetch and display deadlines relevant to the user's profile.
+        - Implement  to display the company information captured during onboarding and allow editing.
+        - Implement  to integrate with the  Edge Function.
+    - **Why fix this issue and what will be achieved with the fix?** This will complete the core functionality of the application.
+    - **Status:** NOT STARTED
+    - **Is recurring issue?** N
+    - **Should Test frontend/backend/both after fix?** Both
+    - **Blocked on other issue:** Issue 2
+
+**In progress Task List**:
+- **Task 1:** Complete the conditional VAT stagger group dropdown. (P0)
+
+**Task Detail:**
+- **Task 1:**
+    - **Where to resume:** In , within the JSX for Step 3.
+    - **What will be achieved with this?** The onboarding wizard will conditionally ask for VAT period information, a key requirement.
+    - **Next steps:**
+        1.  Wrap the new  dropdown for  in a conditional block that only renders if  is true.
+        2.  Ensure the dropdown is populated with the three required stagger group options.
+        3.  Connect the dropdown's  to update the  state.
+        4.  Add validation to the final submission step to ensure  is set if  is true.
+    - **Status:** IN PROGRESS
+    - **Should Test frontend/backend/both after fix?** Frontend
+    - **Blocked on something:** No
+
+**Upcoming and Future Tasks**
+- **Upcoming Tasks:**
+    - (P1) **Fix Backend Logic for Two-Step Fetch:** Update the  Edge Function to handle requests by .
+    - (P1) **Connect Onboarding to Main App:** Implement the redirect from the end of the onboarding wizard to the main application view.
+    - (P1) **Implement Main App Tabs:** Build out the functionality for the , , and  components using real data.
+- **Future Tasks:**
+    - (P2) **Testing:** Perform comprehensive end-to-end testing of the entire user flow from sign-up to using the chat.
+
+**Completed work in this session**
+- **Full-Stack Migration:** Re-platformed the application from a conceptual FastAPI/MongoDB stack to a functioning React/Supabase stack.
+- **SQL Schema & Migrations:** Created SQL files for the initial database schema () and seed data ().
+- **Edge Function Creation:** Created and deployed two Supabase Edge Functions:  and .
+- **RLS Policy Debugging:** Diagnosed and fixed an issue where a restrictive Row Level Security policy prevented data from being fetched by the frontend  key.
+- **Mobile-First UI:** Built a new mobile-centric UI from scratch, including a splash screen, auth page, and a multi-step onboarding wizard.
+- **Component Implementation:** Created components , , , and placeholder tab components.
+- **Feature: Password Toggle:** Added a view/hide password toggle to the sign-in and sign-up forms.
+- **Feature: Microphone Fallback:** Implemented robust UX for the ElevenLabs voice feature, which defaults to a voice button and gracefully falls back to a text input upon error.
+- **Integration: Companies House:** Set the API key as a Supabase secret and integrated the  function into the onboarding flow's frontend.
+
+**Earlier issues found/mentioned but not fixed**
+- **Issue 1:** The  Edge Function () has not been updated to handle fetching a full company profile by . It only handles the initial search by name.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+- **Backend:** Supabase (PostgreSQL, Authentication, Edge Functions in Deno/TypeScript).
+- **Frontend:** React, Tailwind CSS, Shadcn UI components (, , , etc.),  for icons, .
+- **API Integration:** Consuming REST APIs (Companies House) from a Supabase Edge Function.
+- **Authentication:** Using Supabase Auth with email/password.
+- **Database Security:** Row Level Security (RLS) policies.
+
+**key DB schema**
+- **profiles:** 
+- **expenses:** 
+- **deadlines:**  - RLS was modified to allow anonymous reads.
+- **hmrc_knowledge:** 
+
+**All files of reference**
+- : The component for the multi-step sign-up flow. Currently being edited for the conditional VAT dropdown.
+- : The Edge Function that needs to be updated to handle fetching a company profile by its number.
+- : The user sign-in/sign-up component.
+- : The main React component that handles routing between the splash screen, auth, onboarding, and main app.
+- : Contains the database schema and RLS policies.
+
+**Critical Info for New Agent**
+- The project has pivoted from a single dashboard view to a full mobile-app-style flow with onboarding. The  component is largely deprecated in favor of the new  and its tabs.
+- The user provided a real Supabase access token and project ref. These were used for deployment but are not stored. You will need to ask the user for them again if you need to deploy.
+- The most critical bug to address is the incomplete backend logic for the two-step company fetch. The frontend sends a request with , but the backend doesn't know what to do with it.
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  I need to update the Tax Details step of the onboarding wizard to capture critical VAT deadlines. ... Please apply this change to the Tax Details component now.
+2.  I have fixed the variable name error in the backend code (changed  to ). Please deploy the corrected  function immediately: npx supabase functions deploy search-companies --no-verify-jwt
+3.  updated the code base, reflect changes in the app
+4.  I have added , Incorporation Date N/A, I want to see the date
+5.  updated the code base, reflect changes in the app
+6.  The backend is now successfully sending the , but the UI still shows N/A. This is a frontend state mapping issue. Please update the  function...
+7.  I need you to fix a logic issue in the frontend Sign-Up flow where the SIC Code and Deadlines are showing as N/A.
+8.  I have updated the code now run : npx supabase functions deploy search-companies --no-verify-jwt
+9.  I have updated the code now run : npx supabase functions deploy search-companies --no-verify-jwt
+10. I have generated the Companies House API Key. Please perform the following two steps to integrate it...
+
+**Project Health Check:**
+- **Broken:** The company profile fetching in the onboarding wizard is partially broken due to incomplete backend logic.
+- **Mocked:** The main application tabs (, , ) are placeholders.
+
+**3rd Party Integrations**
+- **Supabase:** Used for Auth, Database (Postgres), and Edge Functions.
+- **ElevenLabs:** React SDK ( hook) for voice interaction.
+- **Companies House:** REST API used for company search. Requires a User API Key.
+- **Google Vertex AI:** Intended for use in the  function via REST API. Will require a Service Account JSON.
+
+**Testing status**
+- **Testing agent used after significant changes:** NO
+- **Troubleshoot agent used after agent stuck in loop:** NO
+- **Test files created:** None
+- **Known regressions:** None</analysis>
