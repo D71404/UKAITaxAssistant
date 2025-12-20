@@ -260,9 +260,10 @@ const TaxDashboard = () => {
       console.error('Error loading data:', err);
       // Fallback to demo data on error
       setIsDemo(true);
-      setDeadlines(DEMO_DEADLINES.filter(
-        (d) => d.profile_type === profileType || d.profile_type === 'both'
-      ));
+      const filteredDeadlines = DEMO_DEADLINES
+        .filter((d) => d.profile_type === profileType || d.profile_type === 'both')
+        .sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+      setDeadlines(filteredDeadlines);
       setExpenses(DEMO_EXPENSES);
     } finally {
       setLoading(false);
