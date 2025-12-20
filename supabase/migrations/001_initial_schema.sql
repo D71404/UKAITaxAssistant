@@ -100,12 +100,17 @@ CREATE TABLE IF NOT EXISTS deadlines (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- RLS for deadlines (read-only for all authenticated users)
+-- RLS for deadlines (read-only for all users including anonymous)
 ALTER TABLE deadlines ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Authenticated users can view deadlines"
     ON deadlines FOR SELECT
     TO authenticated
+    USING (true);
+
+CREATE POLICY "Anonymous users can view deadlines"
+    ON deadlines FOR SELECT
+    TO anon
     USING (true);
 
 -- ============================================
