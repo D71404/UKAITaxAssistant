@@ -11,56 +11,16 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-// Type definitions for our database
-export interface Profile {
-  id: string;
-  user_id: string;
-  type: 'personal' | 'business';
-  business_name?: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Expense {
-  id: string;
-  user_id: string;
-  profile_id: string;
-  amount: number;
-  category: string;
-  date: string;
-  description?: string;
-  tax_deductible_status: boolean;
-  receipt_url?: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Deadline {
-  id: string;
-  title: string;
-  due_date: string;
-  profile_type: 'personal' | 'business' | 'both';
-  description?: string;
-  hmrc_reference?: string;
-}
-
-export interface AskAccountantResponse {
-  answer: string;
-  profile_type: string;
-  sources: string[];
-  upcoming_deadlines: Deadline[];
-}
-
 // API helper functions
 export const api = {
   // Auth helpers
-  async signUp(email: string, password: string) {
+  async signUp(email, password) {
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw error;
     return data;
   },
 
-  async signIn(email: string, password: string) {
+  async signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;
@@ -83,10 +43,10 @@ export const api = {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return data as Profile[];
+    return data;
   },
 
-  async createProfile(type: 'personal' | 'business', businessName?: string) {
+  async createProfile(type, businessName) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
@@ -100,11 +60,11 @@ export const api = {
       .select()
       .single();
     if (error) throw error;
-    return data as Profile;
+    return data;
   },
 
   // Expense helpers
-  async getExpenses(profileId: string, limit = 20) {
+  async getExpenses(profileId, limit = 20) {
     const { data, error } = await supabase
       .from('expenses')
       .select('*')
@@ -112,10 +72,10 @@ export const api = {
       .order('date', { ascending: false })
       .limit(limit);
     if (error) throw error;
-    return data as Expense[];
+    return data;
   },
 
-  async createExpense(expense: Omit<Expense, 'id' | 'user_id' | 'created_at' | 'updated_at'>) {
+  async createExpense(expense) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
@@ -128,11 +88,11 @@ export const api = {
       .select()
       .single();
     if (error) throw error;
-    return data as Expense;
+    return data;
   },
 
   // Deadline helpers
-  async getDeadlines(profileType?: 'personal' | 'business') {
+  async getDeadlines(profileType) {
     let query = supabase
       .from('deadlines')
       .select('*')
@@ -145,15 +105,15 @@ export const api = {
 
     const { data, error } = await query;
     if (error) throw error;
-    return data as Deadline[];
+    return data;
   },
 
   // Ask Accountant (Edge Function)
-  async askAccountant(query: string, profileId: string): Promise<AskAccountantResponse> {
+  async askAccountant(query, profileId) {
     const { data, error } = await supabase.functions.invoke('ask-accountant', {
       body: { query, profile_id: profileId },
     });
     if (error) throw error;
-    return data as AskAccountantResponse;
+    return data;
   },
 };
