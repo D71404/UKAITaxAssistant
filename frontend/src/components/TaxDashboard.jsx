@@ -316,95 +316,181 @@ const TaxDashboard = () => {
               >
                 <CardContent className="p-8">
                   <div className="flex flex-col items-center text-center space-y-6">
-                    {/* Voice Status Indicator */}
-                    <div className={`relative ${isConnected ? 'animate-pulse' : ''}`}>
-                      <div 
-                        className={`w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
-                          isConnected 
-                            ? 'bg-red-500/30 ring-4 ring-red-500/50' 
-                            : 'bg-purple-500/20 hover:bg-purple-500/30'
-                        }`}
-                      >
-                        {isConnected ? (
-                          <Volume2 className={`w-12 h-12 text-red-400 ${isSpeaking ? 'animate-bounce' : ''}`} />
-                        ) : (
-                          <Mic className="w-12 h-12 text-purple-400" />
-                        )}
-                      </div>
-                      {isConnected && (
-                        <span className="absolute -top-1 -right-1 flex h-4 w-4">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500"></span>
-                        </span>
-                      )}
-                    </div>
+                    {/* Show different UI based on microphone availability */}
+                    {hasMicrophone ? (
+                      <>
+                        {/* Voice Status Indicator */}
+                        <div className={`relative ${isConnected ? 'animate-pulse' : ''}`}>
+                          <div 
+                            className={`w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 ${
+                              isConnected 
+                                ? 'bg-red-500/30 ring-4 ring-red-500/50' 
+                                : 'bg-purple-500/20 hover:bg-purple-500/30'
+                            }`}
+                          >
+                            {isConnected ? (
+                              <Volume2 className={`w-12 h-12 text-red-400 ${isSpeaking ? 'animate-bounce' : ''}`} />
+                            ) : (
+                              <Mic className="w-12 h-12 text-purple-400" />
+                            )}
+                          </div>
+                          {isConnected && (
+                            <span className="absolute -top-1 -right-1 flex h-4 w-4">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-4 w-4 bg-red-500"></span>
+                            </span>
+                          )}
+                        </div>
 
-                    {/* Title & Description */}
-                    <div>
-                      <h2 className="text-2xl font-bold text-white mb-2">
-                        {isConnected ? 'TaxWhisper is Listening...' : 'Speak to TaxWhisper'}
-                      </h2>
-                      <p className="text-slate-400 max-w-md">
-                        {isConnected 
-                          ? 'Ask your tax question now. I\'m here to help with HMRC guidance.'
-                          : `Get instant voice advice on ${profileType === 'business' ? 'Corporation Tax, VAT, and business expenses' : 'Self Assessment, Income Tax, and personal allowances'}.`
-                        }
-                      </p>
-                    </div>
+                        {/* Title & Description */}
+                        <div>
+                          <h2 className="text-2xl font-bold text-white mb-2">
+                            {isConnected ? 'TaxWhisper is Listening...' : 'Speak to TaxWhisper'}
+                          </h2>
+                          <p className="text-slate-400 max-w-md">
+                            {isConnected 
+                              ? 'Ask your tax question now. I\'m here to help with HMRC guidance.'
+                              : `Get instant voice advice on ${profileType === 'business' ? 'Corporation Tax, VAT, and business expenses' : 'Self Assessment, Income Tax, and personal allowances'}.`
+                            }
+                          </p>
+                        </div>
 
-                    {/* Main Voice Button */}
-                    <Button
-                      onClick={toggleVoiceSession}
-                      disabled={isConnecting}
-                      size="lg"
-                      className={`text-lg px-8 py-6 rounded-full transition-all duration-300 ${
-                        isConnected 
-                          ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/30 animate-pulse' 
-                          : 'bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white shadow-lg shadow-purple-500/30'
-                      }`}
-                      data-testid="voice-button"
-                    >
-                      {isConnecting ? (
-                        <>
-                          <Loader2 className="w-6 h-6 mr-3 animate-spin" />
-                          Connecting...
-                        </>
-                      ) : isConnected ? (
-                        <>
-                          <PhoneOff className="w-6 h-6 mr-3" />
-                          End Session
-                        </>
-                      ) : (
-                        <>
-                          <Mic className="w-6 h-6 mr-3" />
-                          🎙️ Speak to TaxWhisper
-                        </>
-                      )}
-                    </Button>
+                        {/* Main Voice Button */}
+                        <Button
+                          onClick={toggleVoiceSession}
+                          disabled={isConnecting}
+                          size="lg"
+                          className={`text-lg px-8 py-6 rounded-full transition-all duration-300 ${
+                            isConnected 
+                              ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/30 animate-pulse' 
+                              : 'bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white shadow-lg shadow-purple-500/30'
+                          }`}
+                          data-testid="voice-button"
+                        >
+                          {isConnecting ? (
+                            <>
+                              <Loader2 className="w-6 h-6 mr-3 animate-spin" />
+                              Connecting...
+                            </>
+                          ) : isConnected ? (
+                            <>
+                              <PhoneOff className="w-6 h-6 mr-3" />
+                              End Session
+                            </>
+                          ) : (
+                            <>
+                              <Mic className="w-6 h-6 mr-3" />
+                              🎙️ Speak to TaxWhisper
+                            </>
+                          )}
+                        </Button>
 
-                    {/* Voice Transcript Display */}
-                    {isConnected && (voiceTranscript || agentResponse) && (
-                      <div className="w-full max-w-2xl space-y-3 mt-4">
-                        {voiceTranscript && (
-                          <div className="p-4 rounded-lg bg-slate-700/50 border border-slate-600">
-                            <p className="text-xs text-slate-500 mb-1">You said:</p>
-                            <p className="text-white">{voiceTranscript}</p>
+                        {/* Voice Transcript Display */}
+                        {isConnected && (voiceTranscript || agentResponse) && (
+                          <div className="w-full max-w-2xl space-y-3 mt-4">
+                            {voiceTranscript && (
+                              <div className="p-4 rounded-lg bg-slate-700/50 border border-slate-600">
+                                <p className="text-xs text-slate-500 mb-1">You said:</p>
+                                <p className="text-white">{voiceTranscript}</p>
+                              </div>
+                            )}
+                            {agentResponse && (
+                              <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/30">
+                                <p className="text-xs text-purple-400 mb-1">TaxWhisper:</p>
+                                <p className="text-slate-300">{agentResponse}</p>
+                              </div>
+                            )}
                           </div>
                         )}
-                        {agentResponse && (
-                          <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/30">
-                            <p className="text-xs text-purple-400 mb-1">TaxWhisper:</p>
-                            <p className="text-slate-300">{agentResponse}</p>
+
+                        {/* No Agent ID Warning */}
+                        {!agentId && (
+                          <p className="text-amber-400 text-sm">
+                            ⚠️ Voice features require REACT_APP_ELEVENLABS_AGENT_ID in .env.local
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {/* No Microphone - Show Text Input Instead */}
+                        <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                          <MessageSquare className="w-8 h-8 text-emerald-400" />
+                        </div>
+
+                        <div>
+                          <h2 className="text-2xl font-bold text-white mb-2">
+                            Ask TaxWhisper
+                          </h2>
+                          <p className="text-slate-400 max-w-md">
+                            Get instant advice on {profileType === 'business' ? 'Corporation Tax, VAT, and business expenses' : 'Self Assessment, Income Tax, and personal allowances'}.
+                          </p>
+                          <p className="text-amber-400/80 text-sm mt-2">
+                            🎤 {microphoneError || 'No microphone detected'} - Using text input
+                          </p>
+                        </div>
+
+                        {/* Text Input Form */}
+                        <form onSubmit={handleChatSubmit} className="w-full max-w-xl space-y-4">
+                          <div className="relative">
+                            <Input
+                              value={chatQuery}
+                              onChange={(e) => setChatQuery(e.target.value)}
+                              placeholder={`Ask about ${profileType} tax...`}
+                              className="bg-slate-700/50 border-slate-600 text-white text-lg py-6 px-6 pr-14 rounded-full focus:border-emerald-400 focus:ring-emerald-400/20"
+                              disabled={chatLoading}
+                              data-testid="hero-chat-input"
+                            />
+                            <Button
+                              type="submit"
+                              size="sm"
+                              disabled={chatLoading || !chatQuery.trim()}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-emerald-500 hover:bg-emerald-600 h-10 w-10 p-0"
+                            >
+                              {chatLoading ? (
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                              ) : (
+                                <Send className="w-5 h-5" />
+                              )}
+                            </Button>
+                          </div>
+                          
+                          {/* Quick Questions */}
+                          <div className="flex flex-wrap justify-center gap-2">
+                            {(profileType === 'business'
+                              ? ['What is the VAT threshold?', 'Corporation Tax rates?', 'Allowable business expenses?']
+                              : ['Self Assessment deadline?', 'Work from home tax relief?', 'Capital Gains allowance?']
+                            ).map((q) => (
+                              <Button
+                                key={q}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="text-xs border-slate-600 text-slate-400 hover:text-white hover:border-emerald-400 rounded-full"
+                                onClick={() => setChatQuery(q)}
+                                disabled={chatLoading}
+                              >
+                                {q}
+                              </Button>
+                            ))}
+                          </div>
+                        </form>
+
+                        {/* Chat Response in Hero */}
+                        {chatResponse && (
+                          <div className="w-full max-w-xl p-4 rounded-xl bg-slate-700/30 border border-slate-600 text-left">
+                            <p className="text-slate-300 leading-relaxed">{chatResponse.answer}</p>
+                            {chatResponse.sources && chatResponse.sources.length > 0 && (
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {chatResponse.sources.map((source, i) => (
+                                  <Badge key={i} variant="outline" className="text-xs text-cyan-400 border-cyan-400/30">
+                                    {source}
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         )}
-                      </div>
-                    )}
-
-                    {/* No Agent ID Warning */}
-                    {!agentId && (
-                      <p className="text-amber-400 text-sm">
-                        ⚠️ Voice features require REACT_APP_ELEVENLABS_AGENT_ID in .env.local
-                      </p>
+                      </>
                     )}
                   </div>
                 </CardContent>
