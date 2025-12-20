@@ -176,6 +176,19 @@ const ProfileTab = () => {
                 </Badge>
               </div>
 
+              {profile.is_vat_registered && profile.vat_stagger_group && (
+                <div className="flex items-center justify-between pl-7">
+                  <div>
+                    <p className="text-slate-400 text-xs">VAT Period</p>
+                    <p className="text-white text-sm">
+                      {profile.vat_stagger_group === 'group1' && 'Mar / Jun / Sep / Dec'}
+                      {profile.vat_stagger_group === 'group2' && 'Apr / Jul / Oct / Jan'}
+                      {profile.vat_stagger_group === 'group3' && 'May / Aug / Nov / Feb'}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Users className="w-4 h-4 text-slate-500" />
