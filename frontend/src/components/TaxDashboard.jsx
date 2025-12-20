@@ -136,6 +136,7 @@ const TaxDashboard = () => {
   const [chatLoading, setChatLoading] = useState(false);
   const [chatResponse, setChatResponse] = useState(null);
   const [isDemo, setIsDemo] = useState(false);
+  const [demoReason, setDemoReason] = useState(''); // 'not_configured' or 'tables_empty'
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [agentResponse, setAgentResponse] = useState('');
 
