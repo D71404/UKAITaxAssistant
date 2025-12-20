@@ -42,41 +42,12 @@ const TaxDashboard = () => {
   const [chatResponse, setChatResponse] = useState(null);
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [agentResponse, setAgentResponse] = useState('');
-  const [hasMicrophone, setHasMicrophone] = useState(true); // Assume true initially
+  const [voiceFailed, setVoiceFailed] = useState(false); // Only true after actual failure
   const [microphoneError, setMicrophoneError] = useState('');
 
   // ElevenLabs Agent ID from environment
   const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID;
 
-  // Check for microphone availability on mount
-  useEffect(() => {
-    const checkMicrophone = async () => {
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-          setHasMicrophone(false);
-          setMicrophoneError('Browser does not support audio devices');
-          return;
-        }
-        
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const audioInputs = devices.filter(device => device.kind === 'audioinput');
-        
-        if (audioInputs.length === 0) {
-          setHasMicrophone(false);
-          setMicrophoneError('No microphone detected');
-        } else {
-          setHasMicrophone(true);
-          setMicrophoneError('');
-        }
-      } catch (err) {
-        console.error('Error checking microphone:', err);
-        setHasMicrophone(false);
-        setMicrophoneError('Could not detect audio devices');
-      }
-    };
-    
-    checkMicrophone();
-  }, []);
 
   // ElevenLabs Conversation Hook
   const conversation = useConversation({
