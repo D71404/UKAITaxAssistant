@@ -200,6 +200,10 @@ const OnboardingWizard = ({ onComplete }) => {
             </div>
 
             {/* Search Results */}
+            {searchError && (
+              <p className="text-red-400 text-sm text-center">{searchError}</p>
+            )}
+            
             {searchResults.length > 0 && (
               <div className="space-y-3" data-testid="search-results">
                 {searchResults.map((company) => (
@@ -216,6 +220,11 @@ const OnboardingWizard = ({ onComplete }) => {
                           <p className="text-slate-400 text-sm mt-1">
                             Company No: {company.company_number}
                           </p>
+                          {company.company_status && (
+                            <p className="text-slate-500 text-xs mt-1 capitalize">
+                              Status: {company.company_status.replace(/-/g, ' ')}
+                            </p>
+                          )}
                         </div>
                         <ArrowRight className="w-5 h-5 text-slate-500" />
                       </div>
