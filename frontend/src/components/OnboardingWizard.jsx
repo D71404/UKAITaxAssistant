@@ -107,6 +107,8 @@ const OnboardingWizard = ({ onComplete }) => {
         body: { company_number: company.company_number }
       });
 
+      console.log('Full company profile response:', data);
+
       if (error) {
         console.error('Failed to fetch company profile:', error);
         // Fallback to basic search result data
@@ -115,18 +117,22 @@ const OnboardingWizard = ({ onComplete }) => {
       }
 
       // Use the full profile data with SIC codes and deadlines
+      // Map all fields explicitly, checking for alternative field names
       const fullProfile = {
         company_number: data.company_number,
         company_name: data.company_name,
         company_status: data.company_status,
         company_type: data.company_type,
-        date_of_creation: data.date_of_creation,
+        // Check multiple possible field names for date of creation
+        date_of_creation: data.date_of_creation || data.dateOfCreation || data.incorporation_date || data.incorporationDate || null,
         registered_office_address: data.registered_office_address,
         sic_codes: data.sic_codes || [],
-        primary_sic_code: data.primary_sic_code,
-        accounts_next_due: data.accounts_next_due,
-        confirmation_statement_next_due: data.confirmation_statement_next_due,
+        primary_sic_code: data.primary_sic_code || (data.sic_codes && data.sic_codes[0]) || null,
+        accounts_next_due: data.accounts_next_due || data.accounts?.next_due || null,
+        confirmation_statement_next_due: data.confirmation_statement_next_due || data.confirmation_statement?.next_due || null,
       };
+
+      console.log('Mapped fullProfile:', fullProfile);
 
       setSelectedCompany(fullProfile);
     } catch (err) {
