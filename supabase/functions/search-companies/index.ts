@@ -44,16 +44,21 @@ serve(async (req: Request) => {
         company_name: data.company_name,
         company_number: data.company_number,
         registered_office_address: data.registered_office_address,
+        
+        // FIX 1: Ensure this uses 'data', not 'fullProfile'
         date_of_creation: data.date_of_creation,
-        // The profile endpoint ALWAYS has these details:
+        
+        // FIX 2: Redundant helper field (optional, but good for UI consistency)
+        incorporationDate: data.date_of_creation || "N/A",
+
         sic_codes: data.sic_codes || [],
         primary_sic_code: (data.sic_codes && data.sic_codes[0]) || "N/A",
         accounts_next_due: data.accounts?.next_accounts?.due_on || null,
         confirmation_statement_next_due: data.confirmation_statement?.next_due || null,
         company_status: data.company_status
-        incorporationDate: fullProfile.date_of_creation || "N/A",
-      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
+      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" }
+     });
+
 
     // MODE 2: SEARCH (If query is provided)
     if (query) {
