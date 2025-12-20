@@ -119,8 +119,7 @@ const TaxDashboard = () => {
 
     try {
       // Check if Supabase is configured
-      const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
-      if (!supabaseUrl || supabaseUrl === 'your-supabase-url-here') {
+      if (!isConfigured) {
         // Use demo data
         setIsDemo(true);
         setDeadlines(DEMO_DEADLINES.filter(
