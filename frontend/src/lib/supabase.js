@@ -3,41 +3,52 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = process.env.REACT_APP_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY || '';
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn(
-    'Supabase credentials not configured. Please set REACT_APP_SUPABASE_URL and REACT_APP_SUPABASE_ANON_KEY in your .env.local file.'
-  );
-}
+// Check if Supabase is properly configured
+const isSupabaseConfigured = supabaseUrl && 
+  supabaseUrl !== 'your-supabase-url-here' && 
+  supabaseUrl.startsWith('http') &&
+  supabaseAnonKey && 
+  supabaseAnonKey !== 'your-supabase-anon-key-here';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Only create client if properly configured
+export const supabase = isSupabaseConfigured 
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
+
+export const isConfigured = isSupabaseConfigured;
 
 // API helper functions
 export const api = {
   // Auth helpers
   async signUp(email, password) {
+    if (!supabase) throw new Error('Supabase not configured');
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw error;
     return data;
   },
 
   async signIn(email, password) {
+    if (!supabase) throw new Error('Supabase not configured');
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return data;
   },
 
   async signOut() {
+    if (!supabase) throw new Error('Supabase not configured');
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   },
 
   async getSession() {
+    if (!supabase) return null;
     const { data: { session } } = await supabase.auth.getSession();
     return session;
   },
 
   // Profile helpers
   async getProfiles() {
+    if (!supabase) return [];
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -47,6 +58,7 @@ export const api = {
   },
 
   async createProfile(type, businessName) {
+    if (!supabase) throw new Error('Supabase not configured');
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
@@ -65,6 +77,7 @@ export const api = {
 
   // Expense helpers
   async getExpenses(profileId, limit = 20) {
+    if (!supabase) return [];
     const { data, error } = await supabase
       .from('expenses')
       .select('*')
@@ -76,6 +89,7 @@ export const api = {
   },
 
   async createExpense(expense) {
+    if (!supabase) throw new Error('Supabase not configured');
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
@@ -93,6 +107,7 @@ export const api = {
 
   // Deadline helpers
   async getDeadlines(profileType) {
+    if (!supabase) return [];
     let query = supabase
       .from('deadlines')
       .select('*')
@@ -110,6 +125,7 @@ export const api = {
 
   // Ask Accountant (Edge Function)
   async askAccountant(query, profileId) {
+    if (!supabase) throw new Error('Supabase not configured');
     const { data, error } = await supabase.functions.invoke('ask-accountant', {
       body: { query, profile_id: profileId },
     });
