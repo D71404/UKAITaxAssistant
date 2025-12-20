@@ -95,10 +95,47 @@ const OnboardingWizard = ({ onComplete }) => {
     return parts.join(', ');
   };
 
-  const handleSelectCompany = (company) => {
-    setSelectedCompany(company);
+  // Handle company selection - fetch full profile with SIC codes and deadlines
+  const handleSelectCompany = async (company) => {
     setSearchResults([]);
     setSearchQuery(company.company_name);
+    setLoading(true);
+
+    try {
+      // Fetch the FULL profile using the company number
+      const { data, error } = await supabase.functions.invoke('search-companies', {
+        body: { company_number: company.company_number }
+      });
+
+      if (error) {
+        console.error('Failed to fetch company profile:', error);
+        // Fallback to basic search result data
+        setSelectedCompany(company);
+        return;
+      }
+
+      // Use the full profile data with SIC codes and deadlines
+      const fullProfile = {
+        company_number: data.company_number,
+        company_name: data.company_name,
+        company_status: data.company_status,
+        company_type: data.company_type,
+        date_of_creation: data.date_of_creation,
+        registered_office_address: data.registered_office_address,
+        sic_codes: data.sic_codes || [],
+        primary_sic_code: data.primary_sic_code,
+        accounts_next_due: data.accounts_next_due,
+        confirmation_statement_next_due: data.confirmation_statement_next_due,
+      };
+
+      setSelectedCompany(fullProfile);
+    } catch (err) {
+      console.error('Failed to fetch full company profile:', err);
+      // Fallback to basic search result data
+      setSelectedCompany(company);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleConfirmYes = () => {
@@ -123,9 +160,14 @@ const OnboardingWizard = ({ onComplete }) => {
         type: 'business',
         business_name: selectedCompany?.company_name,
         company_number: selectedCompany?.company_number,
-        registered_address: selectedCompany?.registered_office_address,
+        registered_address: typeof selectedCompany?.registered_office_address === 'string' 
+          ? selectedCompany.registered_office_address 
+          : formatAddress(selectedCompany?.registered_office_address),
         incorporation_date: selectedCompany?.date_of_creation,
         sic_codes: selectedCompany?.sic_codes,
+        primary_sic_code: selectedCompany?.primary_sic_code,
+        accounts_next_due: selectedCompany?.accounts_next_due,
+        confirmation_statement_next_due: selectedCompany?.confirmation_statement_next_due,
         is_vat_registered: isVatRegistered,
         has_paye: hasPaye,
       });
