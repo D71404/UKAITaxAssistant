@@ -45,7 +45,7 @@ async function getGoogleAccessToken(): Promise<string> {
     return cachedToken.access_token;
   }
 
-  const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_JSON");
+const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
   if (!serviceAccountJson) {
     throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON not configured");
   }
@@ -166,8 +166,9 @@ async function generateChatResponse(prompt: string, systemInstruction: string): 
   const projectId = Deno.env.get("GCP_PROJECT_ID") || "my-hackathon-project";
   const region = Deno.env.get("GCP_REGION") || "us-central1";
   
-  // Using Gemini 1.5 Flash for low latency
-  const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-1.5-flash:generateContent`;
+  // Using Gemini 3.0 Flash for low latency
+// Update this line in your code:
+const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-3-flash:generateContent`;
 
   const response = await fetch(url, {
     method: "POST",
