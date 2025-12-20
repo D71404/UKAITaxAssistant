@@ -30,101 +30,6 @@ import {
 } from 'lucide-react';
 import { api, isConfigured } from '@/lib/supabase';
 
-// Demo data for when Supabase isn't configured
-const DEMO_DEADLINES = [
-  {
-    id: '1',
-    title: 'Self Assessment Tax Return (Online)',
-    due_date: '2026-01-31',
-    profile_type: 'personal',
-    description: 'Submit your Self Assessment tax return online for 2024-25 tax year.',
-    hmrc_reference: 'SA100',
-  },
-  {
-    id: '5',
-    title: 'Payment on Account (1st)',
-    due_date: '2026-01-31',
-    profile_type: 'personal',
-    description: 'First payment on account for 2025-26 tax year.',
-    hmrc_reference: 'SA302',
-  },
-  {
-    id: '6',
-    title: 'Payment on Account (2nd)',
-    due_date: '2026-07-31',
-    profile_type: 'personal',
-    description: 'Second payment on account for 2025-26 tax year.',
-    hmrc_reference: 'SA302',
-  },
-  {
-    id: '2',
-    title: 'VAT Return Q4 2025',
-    due_date: '2026-02-07',
-    profile_type: 'business',
-    description: 'Quarterly VAT return for October-December 2025.',
-    hmrc_reference: 'VAT100',
-  },
-  {
-    id: '3',
-    title: 'Corporation Tax Payment',
-    due_date: '2026-04-01',
-    profile_type: 'business',
-    description: 'Corporation Tax payment deadline.',
-    hmrc_reference: 'CT600',
-  },
-  {
-    id: '4',
-    title: 'PAYE Monthly Payment',
-    due_date: '2026-01-22',
-    profile_type: 'business',
-    description: 'Monthly PAYE payment deadline if paying electronically.',
-    hmrc_reference: 'PAYE',
-  },
-];
-
-const DEMO_EXPENSES = [
-  {
-    id: '1',
-    amount: 49.99,
-    category: 'Office Supplies',
-    date: '2024-12-01',
-    description: 'Printer ink cartridges',
-    tax_deductible_status: true,
-  },
-  {
-    id: '2',
-    amount: 120.0,
-    category: 'Software',
-    date: '2024-12-05',
-    description: 'Accounting software subscription',
-    tax_deductible_status: true,
-  },
-  {
-    id: '3',
-    amount: 85.5,
-    category: 'Travel',
-    date: '2024-12-10',
-    description: 'Train to client meeting',
-    tax_deductible_status: true,
-  },
-  {
-    id: '4',
-    amount: 250.0,
-    category: 'Equipment',
-    date: '2024-12-15',
-    description: 'External monitor',
-    tax_deductible_status: true,
-  },
-  {
-    id: '5',
-    amount: 35.0,
-    category: 'Meals',
-    date: '2024-12-18',
-    description: 'Client lunch - entertainment',
-    tax_deductible_status: false,
-  },
-];
-
 const TaxDashboard = () => {
   // State management
   const [profileType, setProfileType] = useState('personal');
@@ -135,8 +40,6 @@ const TaxDashboard = () => {
   const [chatQuery, setChatQuery] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const [chatResponse, setChatResponse] = useState(null);
-  const [isDemo, setIsDemo] = useState(false);
-  const [demoReason, setDemoReason] = useState(''); // 'not_configured' or 'tables_empty'
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [agentResponse, setAgentResponse] = useState('');
 
