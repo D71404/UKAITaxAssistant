@@ -469,11 +469,42 @@ const OnboardingWizard = ({ onComplete }) => {
                   </div>
                   <Switch
                     checked={isVatRegistered}
-                    onCheckedChange={setIsVatRegistered}
+                    onCheckedChange={(checked) => {
+                      setIsVatRegistered(checked);
+                      if (!checked) setVatStaggerGroup(''); // Reset stagger group when VAT is turned off
+                    }}
                     className="data-[state=checked]:bg-emerald-500"
                     data-testid="vat-toggle"
                   />
                 </div>
+
+                {/* Conditional VAT Stagger Group Dropdown */}
+                {isVatRegistered && (
+                  <div className="pl-4 border-l-2 border-emerald-500/30 space-y-2">
+                    <Label className="text-white font-medium">
+                      When does your current VAT period end?
+                      <span className="text-red-400 ml-1">*</span>
+                    </Label>
+                    <p className="text-slate-400 text-sm">
+                      Select your VAT stagger group
+                    </p>
+                    <select
+                      value={vatStaggerGroup}
+                      onChange={(e) => setVatStaggerGroup(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-slate-700/50 border border-slate-600 text-white focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400/50"
+                      data-testid="vat-stagger-select"
+                    >
+                      <option value="" disabled className="bg-slate-800 text-slate-400">
+                        Select your VAT stagger group
+                      </option>
+                      {vatStaggerOptions.map((option) => (
+                        <option key={option.value} value={option.value} className="bg-slate-800">
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div className="border-t border-slate-700" />
 
