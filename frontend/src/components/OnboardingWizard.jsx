@@ -330,7 +330,11 @@ const OnboardingWizard = ({ onComplete }) => {
                   <MapPin className="w-5 h-5 text-emerald-400 mt-0.5" />
                   <div>
                     <p className="text-slate-400 text-sm">Registered Address</p>
-                    <p className="text-white font-medium">{selectedCompany.registered_office_address}</p>
+                    <p className="text-white font-medium">
+                      {typeof selectedCompany.registered_office_address === 'string'
+                        ? selectedCompany.registered_office_address
+                        : formatAddress(selectedCompany.registered_office_address)}
+                    </p>
                   </div>
                 </div>
 
