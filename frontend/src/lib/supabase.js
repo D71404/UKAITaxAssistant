@@ -109,28 +109,17 @@ export const api = {
   async getDeadlines(profileType) {
     if (!supabase) return [];
     
-    // First, fetch ALL deadlines to see what's in the database
-    const { data, error } = await supabase
+    let query = supabase
       .from('deadlines')
       .select('*')
       .order('due_date', { ascending: true });
 
-    if (error) {
-      console.error('Deadlines fetch error:', error);
-      throw error;
+    if (profileType) {
+      query = query.or(`profile_type.eq.${profileType},profile_type.eq.both`);
     }
-    
-    console.log('All deadlines from DB:', data);
-    
-    // Filter client-side for now to debug
-    if (profileType && data) {
-      const filtered = data.filter(d => 
-        d.profile_type === profileType || d.profile_type === 'both'
-      );
-      console.log(`Filtered deadlines for ${profileType}:`, filtered);
-      return filtered;
-    }
-    
+
+    const { data, error } = await query;
+    if (error) throw error;
     return data || [];
   },
 
