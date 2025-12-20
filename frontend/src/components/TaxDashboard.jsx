@@ -263,30 +263,18 @@ const TaxDashboard = () => {
         </div>
       </header>
 
-      {/* Demo Banner */}
-      {isDemo && (
-        <div className="bg-amber-500/10 border-b border-amber-500/20">
-          <div className="container mx-auto px-4 py-2">
-            <p className="text-amber-400 text-sm text-center">
-              {demoReason === 'not_configured' && (
-                <>📊 Demo Mode - Configure Supabase credentials in .env.local for live data</>
-              )}
-              {demoReason === 'tables_empty' && (
-                <>📊 Using sample data - Run the SQL seed script in Supabase to populate your deadlines</>
-              )}
-              {demoReason === 'error' && (
-                <>⚠️ Could not load data from Supabase - Showing sample data</>
-              )}
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          </div>
+        ) : error ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="text-center">
+              <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
+              <p className="text-red-400">{error}</p>
+            </div>
           </div>
         ) : (
           <>
