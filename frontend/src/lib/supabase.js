@@ -111,7 +111,6 @@ export const api = {
     let query = supabase
       .from('deadlines')
       .select('*')
-      .gte('due_date', new Date().toISOString().split('T')[0])
       .order('due_date', { ascending: true });
 
     if (profileType) {
