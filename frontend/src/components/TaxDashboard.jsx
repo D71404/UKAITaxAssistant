@@ -41,6 +41,22 @@ const DEMO_DEADLINES = [
     hmrc_reference: 'SA100',
   },
   {
+    id: '5',
+    title: 'Payment on Account (1st)',
+    due_date: '2026-01-31',
+    profile_type: 'personal',
+    description: 'First payment on account for 2025-26 tax year.',
+    hmrc_reference: 'SA302',
+  },
+  {
+    id: '6',
+    title: 'Payment on Account (2nd)',
+    due_date: '2026-07-31',
+    profile_type: 'personal',
+    description: 'Second payment on account for 2025-26 tax year.',
+    hmrc_reference: 'SA302',
+  },
+  {
     id: '2',
     title: 'VAT Return Q4 2025',
     due_date: '2026-02-07',
