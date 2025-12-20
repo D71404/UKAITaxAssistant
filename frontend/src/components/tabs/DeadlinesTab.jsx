@@ -1,0 +1,165 @@
+import React, { useState, useEffect } from 'react';
+import { api } from '@/lib/supabase';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Calendar,
+  Clock,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  FileText,
+} from 'lucide-react';
+
+const DeadlinesTab = () => {
+  const [deadlines, setDeadlines] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all'); // 'all', 'upcoming', 'past'
+
+  useEffect(() => {
+    loadDeadlines();
+  }, []);
+
+  const loadDeadlines = async () => {
+    try {
+      const data = await api.getDeadlines();
+      setDeadlines(data);
+    } catch (err) {
+      console.error('Error loading deadlines:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getDaysUntil = (dateStr) => {
+    const today = new Date();
+    const deadline = new Date(dateStr);
+    const diffTime = deadline.getTime() - today.getTime();
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
+
+  const getStatusColor = (days) => {
+    if (days < 0) return 'text-slate-500 bg-slate-500/20';
+    if (days < 14) return 'text-red-400 bg-red-500/20';
+    if (days < 30) return 'text-amber-400 bg-amber-500/20';
+    return 'text-emerald-400 bg-emerald-500/20';
+  };
+
+  const filteredDeadlines = deadlines.filter((d) => {
+    const days = getDaysUntil(d.due_date);
+    if (filter === 'upcoming') return days >= 0;
+    if (filter === 'past') return days < 0;
+    return true;
+  });
+
+  return (
+    <div className="flex flex-col h-full" data-testid="deadlines-tab">
+      {/* Header */}
+      <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700 p-4 sticky top-0 z-10">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+            <Calendar className="w-6 h-6 text-cyan-400" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-white">Tax Deadlines</h1>
+            <p className="text-xs text-slate-400">Stay on track with HMRC</p>
+          </div>
+        </div>
+
+        {/* Filter Tabs */}
+        <div className="flex gap-2">
+          {[
+            { id: 'all', label: 'All' },
+            { id: 'upcoming', label: 'Upcoming' },
+            { id: 'past', label: 'Past' },
+          ].map((f) => (
+            <button
+              key={f.id}
+              onClick={() => setFilter(f.id)}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                filter === f.id
+                  ? 'bg-emerald-500 text-white'
+                  : 'bg-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-4">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          </div>
+        ) : filteredDeadlines.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center mb-4">
+              <FileText className="w-8 h-8 text-slate-500" />
+            </div>
+            <p className="text-slate-400">No deadlines found</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {filteredDeadlines.map((deadline) => {
+              const days = getDaysUntil(deadline.due_date);
+              const statusColor = getStatusColor(days);
+              const isPast = days < 0;
+
+              return (
+                <Card
+                  key={deadline.id}
+                  className={`bg-slate-800/50 border-slate-700 ${
+                    isPast ? 'opacity-60' : ''
+                  }`}
+                  data-testid={`deadline-${deadline.id}`}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          {isPast ? (
+                            <CheckCircle2 className="w-4 h-4 text-slate-500" />
+                          ) : days < 14 ? (
+                            <AlertCircle className="w-4 h-4 text-red-400" />
+                          ) : (
+                            <Clock className="w-4 h-4 text-emerald-400" />
+                          )}
+                          <h3 className="text-white font-medium">{deadline.title}</h3>
+                        </div>
+                        <p className="text-slate-400 text-sm">
+                          {new Date(deadline.due_date).toLocaleDateString('en-GB', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })}
+                        </p>
+                        {deadline.description && (
+                          <p className="text-slate-500 text-xs mt-2">{deadline.description}</p>
+                        )}
+                      </div>
+                      <Badge className={`${statusColor} border-0`}>
+                        {isPast ? 'Passed' : `${days}d`}
+                      </Badge>
+                    </div>
+                    {deadline.hmrc_reference && (
+                      <div className="mt-3 pt-3 border-t border-slate-700">
+                        <Badge variant="outline" className="text-xs text-slate-400 border-slate-600">
+                          {deadline.hmrc_reference}
+                        </Badge>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default DeadlinesTab;

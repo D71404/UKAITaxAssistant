@@ -1,0 +1,257 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useConversation } from '@elevenlabs/react';
+import { supabase, api } from '@/lib/supabase';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  PoundSterling,
+  Mic,
+  Send,
+  Volume2,
+  PhoneOff,
+  Loader2,
+  MessageSquare,
+  Bot,
+  User,
+} from 'lucide-react';
+
+const ChatTab = () => {
+  const [messages, setMessages] = useState([]);
+  const [inputText, setInputText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [voiceFailed, setVoiceFailed] = useState(false);
+  const [microphoneError, setMicrophoneError] = useState('');
+
+  // ElevenLabs Agent ID
+  const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID;
+
+  // ElevenLabs Conversation Hook
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log('Voice connected');
+    },
+    onDisconnect: () => {
+      console.log('Voice disconnected');
+    },
+    onMessage: (message) => {
+      if (message.type === 'user_transcript' && message.message) {
+        addMessage('user', message.message);
+      } else if (message.type === 'agent_response' && message.message) {
+        addMessage('assistant', message.message);
+      }
+    },
+    onError: (error) => {
+      console.error('Voice error:', error);
+    },
+  });
+
+  const { status, isSpeaking } = conversation;
+  const isConnected = status === 'connected';
+  const isConnecting = status === 'connecting';
+
+  const addMessage = (role, content) => {
+    setMessages((prev) => [...prev, { role, content, timestamp: new Date() }]);
+  };
+
+  // Start voice session
+  const startVoiceSession = useCallback(async () => {
+    if (!agentId) {
+      alert('Voice not configured');
+      return;
+    }
+
+    setVoiceFailed(false);
+    setMicrophoneError('');
+
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setVoiceFailed(true);
+        setMicrophoneError('Browser does not support audio');
+        return;
+      }
+
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      await conversation.startSession({ agentId });
+    } catch (error) {
+      console.error('Voice error:', error);
+      setVoiceFailed(true);
+      setMicrophoneError(error.message || 'Could not access microphone');
+    }
+  }, [agentId, conversation]);
+
+  const endVoiceSession = useCallback(async () => {
+    try {
+      await conversation.endSession();
+    } catch (error) {
+      console.error('End session error:', error);
+    }
+  }, [conversation]);
+
+  const toggleVoice = () => {
+    if (isConnected) {
+      endVoiceSession();
+    } else {
+      startVoiceSession();
+    }
+  };
+
+  // Send text message
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (!inputText.trim() || isLoading) return;
+
+    const userMessage = inputText.trim();
+    setInputText('');
+    addMessage('user', userMessage);
+    setIsLoading(true);
+
+    try {
+      // Call the Edge Function
+      const response = await api.askAccountant(userMessage, 'demo-profile-id');
+      addMessage('assistant', response.answer);
+    } catch (error) {
+      console.error('Chat error:', error);
+      addMessage('assistant', 'Sorry, I encountered an error. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full" data-testid="chat-tab">
+      {/* Header */}
+      <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700 p-4 sticky top-0 z-10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center">
+            <PoundSterling className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-white">TaxWhisper</h1>
+            <p className="text-xs text-slate-400">Your UK Tax Advisor</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {messages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center px-6">
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-400/20 to-cyan-500/20 flex items-center justify-center mb-6">
+              <MessageSquare className="w-10 h-10 text-emerald-400" />
+            </div>
+            <h2 className="text-xl font-semibold text-white mb-2">How can I help?</h2>
+            <p className="text-slate-400 mb-6">Ask me anything about UK taxes, HMRC rules, or deadlines.</p>
+            
+            {/* Quick Actions */}
+            <div className="space-y-2 w-full max-w-xs">
+              {[
+                'What are my tax deadlines?',
+                'How do I claim expenses?',
+                'VAT registration rules?',
+              ].map((q) => (
+                <Button
+                  key={q}
+                  variant="outline"
+                  className="w-full justify-start text-left border-slate-700 text-slate-300 hover:bg-slate-800"
+                  onClick={() => setInputText(q)}
+                >
+                  {q}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((msg, idx) => (
+            <div
+              key={idx}
+              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            >
+              <div
+                className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+                  msg.role === 'user'
+                    ? 'bg-emerald-500 text-white rounded-br-md'
+                    : 'bg-slate-800 text-slate-200 rounded-bl-md'
+                }`}
+              >
+                <p className="text-sm leading-relaxed">{msg.content}</p>
+              </div>
+            </div>
+          ))
+        )}
+
+        {isLoading && (
+          <div className="flex justify-start">
+            <div className="bg-slate-800 rounded-2xl rounded-bl-md px-4 py-3">
+              <div className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+                <span className="text-slate-400 text-sm">Thinking...</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Voice Status */}
+      {isConnected && (
+        <div className="px-4 py-2 bg-red-500/10 border-t border-red-500/30">
+          <div className="flex items-center justify-center gap-2">
+            <Volume2 className={`w-4 h-4 text-red-400 ${isSpeaking ? 'animate-bounce' : ''}`} />
+            <span className="text-red-400 text-sm font-medium">Listening... Speak now</span>
+          </div>
+        </div>
+      )}
+
+      {/* Input Area */}
+      <div className="bg-slate-900/80 backdrop-blur-sm border-t border-slate-700 p-4 safe-area-bottom">
+        <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+          {/* Voice Button */}
+          <Button
+            type="button"
+            onClick={toggleVoice}
+            disabled={isConnecting}
+            size="icon"
+            className={`rounded-full h-12 w-12 flex-shrink-0 ${
+              isConnected
+                ? 'bg-red-500 hover:bg-red-600 animate-pulse'
+                : 'bg-slate-700 hover:bg-slate-600'
+            }`}
+            data-testid="voice-button"
+          >
+            {isConnecting ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : isConnected ? (
+              <PhoneOff className="w-5 h-5" />
+            ) : (
+              <Mic className="w-5 h-5" />
+            )}
+          </Button>
+
+          {/* Text Input */}
+          <div className="flex-1 relative">
+            <Input
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder="Type a message..."
+              className="bg-slate-800 border-slate-700 text-white rounded-full pr-12 py-6"
+              disabled={isLoading || isConnected}
+              data-testid="chat-input"
+            />
+            <Button
+              type="submit"
+              size="icon"
+              disabled={!inputText.trim() || isLoading || isConnected}
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-emerald-500 hover:bg-emerald-600"
+              data-testid="send-button"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default ChatTab;
