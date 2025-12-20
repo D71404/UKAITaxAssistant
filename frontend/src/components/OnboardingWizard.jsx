@@ -276,11 +276,18 @@ const OnboardingWizard = ({ onComplete }) => {
               </div>
             )}
 
-            {searchQuery.length >= 2 && searchResults.length === 0 && !searching && (
+            {searchQuery.length >= 2 && searchResults.length === 0 && !searching && !loading && (
               <p className="text-center text-slate-500">No companies found</p>
             )}
 
-            {selectedCompany && (
+            {loading && (
+              <div className="flex flex-col items-center justify-center py-8">
+                <Loader2 className="w-8 h-8 text-emerald-400 animate-spin mb-3" />
+                <p className="text-slate-400 text-sm">Fetching company details...</p>
+              </div>
+            )}
+
+            {selectedCompany && !loading && (
               <Button
                 onClick={() => setStep(2)}
                 className="w-full py-6 text-lg rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500"
