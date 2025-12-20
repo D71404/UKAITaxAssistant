@@ -235,11 +235,12 @@ const TaxDashboard = () => {
     try {
       // Check if Supabase is configured
       if (!isConfigured) {
-        // Use demo data
+        // Use demo data - filter and sort by date
         setIsDemo(true);
-        setDeadlines(DEMO_DEADLINES.filter(
-          (d) => d.profile_type === profileType || d.profile_type === 'both'
-        ));
+        const filteredDeadlines = DEMO_DEADLINES
+          .filter((d) => d.profile_type === profileType || d.profile_type === 'both')
+          .sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+        setDeadlines(filteredDeadlines);
         setExpenses(DEMO_EXPENSES);
         setLoading(false);
         return;
