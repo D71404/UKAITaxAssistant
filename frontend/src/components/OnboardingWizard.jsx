@@ -358,8 +358,8 @@ const OnboardingWizard = ({ onComplete }) => {
                   <div>
                     <p className="text-slate-400 text-sm">Incorporation Date</p>
                     <p className="text-white font-medium">
-                      {selectedCompany.date_of_creation 
-                        ? new Date(selectedCompany.date_of_creation).toLocaleDateString('en-GB', {
+                      {(selectedCompany.date_of_creation || selectedCompany.incorporationDate)
+                        ? new Date(selectedCompany.date_of_creation || selectedCompany.incorporationDate).toLocaleDateString('en-GB', {
                             day: 'numeric',
                             month: 'long',
                             year: 'numeric',
