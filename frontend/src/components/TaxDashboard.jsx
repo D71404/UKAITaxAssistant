@@ -87,24 +87,30 @@ const TaxDashboard = () => {
     }
 
     try {
+      // Check if mediaDevices API is available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Your browser does not support audio input. Please use a modern browser like Chrome or Firefox.');
+        return;
+      }
+
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
       // Start the conversation with the agent
       await conversation.startSession({
         agentId: agentId,
-        // Pass context about the current profile type
-        dynamicVariables: {
-          profile_type: profileType,
-          user_context: `User is viewing ${profileType} tax dashboard`,
-        },
       });
     } catch (error) {
       console.error('Failed to start voice session:', error);
-      if (error.name === 'NotAllowedError') {
-        alert('Microphone access denied. Please allow microphone access to use voice features.');
+      
+      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+        alert('Microphone access denied. Please allow microphone access in your browser settings to use voice features.');
+      } else if (error.name === 'NotFoundError' || error.message?.includes('Requested device not found')) {
+        alert('No microphone detected. Please connect a microphone and try again.\n\nIf you have a microphone connected, check your browser settings to ensure it has permission to access audio devices.');
+      } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+        alert('Could not access your microphone. It may be in use by another application. Please close other apps using the microphone and try again.');
       } else {
-        alert(`Failed to start voice session: ${error.message}`);
+        alert(`Failed to start voice session: ${error.message}\n\nPlease ensure:\n1. A microphone is connected\n2. Browser has microphone permission\n3. No other app is using the microphone`);
       }
     }
   }, [agentId, conversation, profileType]);
