@@ -20,61 +20,79 @@ import {
   Briefcase,
 } from 'lucide-react';
 
-// Mock company search results
-const MOCK_COMPANIES = [
-  {
-    company_number: '12345678',
-    company_name: 'ACME TECHNOLOGIES LTD',
-    registered_office_address: '123 Tech Park, London, EC1A 1BB',
-    date_of_creation: '2020-03-15',
-    sic_codes: ['62020 - Information technology consultancy'],
-  },
-  {
-    company_number: '87654321',
-    company_name: 'BRIGHT IDEAS CONSULTING LTD',
-    registered_office_address: '456 Innovation Way, Manchester, M1 2AB',
-    date_of_creation: '2019-07-22',
-    sic_codes: ['70229 - Management consultancy activities'],
-  },
-  {
-    company_number: '11223344',
-    company_name: 'GREEN ENERGY SOLUTIONS LTD',
-    registered_office_address: '789 Eco Street, Bristol, BS1 3CD',
-    date_of_creation: '2021-01-10',
-    sic_codes: ['35110 - Production of electricity'],
-  },
-];
-
 const OnboardingWizard = ({ onComplete }) => {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState('');
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [isVatRegistered, setIsVatRegistered] = useState(false);
   const [hasPaye, setHasPaye] = useState(false);
 
-  // Mock search function
+  // Search Companies House API via Edge Function
   const handleSearch = async (query) => {
     setSearchQuery(query);
+    setSearchError('');
+    
     if (query.length < 2) {
       setSearchResults([]);
       return;
     }
 
     setSearching(true);
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 500));
     
-    // Filter mock results
-    const filtered = MOCK_COMPANIES.filter(
-      (c) =>
-        c.company_name.toLowerCase().includes(query.toLowerCase()) ||
-        c.company_number.includes(query)
-    );
-    setSearchResults(filtered);
-    setSearching(false);
+    try {
+      // Call the Supabase Edge Function
+      const { data, error } = await supabase.functions.invoke('search-companies', {
+        body: { query: query.trim() },
+      });
+
+      if (error) {
+        console.error('Search error:', error);
+        setSearchError('Failed to search. Please try again.');
+        setSearchResults([]);
+        return;
+      }
+
+      // Transform results for display
+      const companies = (data?.items || []).map((item) => ({
+        company_number: item.company_number,
+        company_name: item.company_name,
+        company_status: item.company_status,
+        company_type: item.company_type,
+        date_of_creation: item.date_of_creation,
+        registered_office_address: typeof item.registered_office_address === 'string' 
+          ? item.registered_office_address 
+          : formatAddress(item.registered_office_address),
+        sic_codes: item.sic_codes || [],
+      }));
+
+      setSearchResults(companies);
+    } catch (err) {
+      console.error('Search error:', err);
+      setSearchError('Search failed. Please try again.');
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  // Format address object to string
+  const formatAddress = (address) => {
+    if (!address) return '';
+    if (typeof address === 'string') return address;
+    
+    const parts = [
+      address.address_line_1,
+      address.address_line_2,
+      address.locality,
+      address.postal_code,
+      address.country,
+    ].filter(Boolean);
+    
+    return parts.join(', ');
   };
 
   const handleSelectCompany = (company) => {
