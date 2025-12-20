@@ -113,7 +113,7 @@ const TaxDashboard = () => {
         alert(`Failed to start voice session: ${error.message}\n\nPlease ensure:\n1. A microphone is connected\n2. Browser has microphone permission\n3. No other app is using the microphone`);
       }
     }
-  }, [agentId, conversation, profileType]);
+  }, [agentId, conversation]);
 
   // End voice session
   const endVoiceSession = useCallback(async () => {
