@@ -23,7 +23,7 @@ import {
   TrendingUp,
   Loader2,
 } from 'lucide-react';
-import { api, supabase } from '@/lib/supabase';
+import { api, isConfigured } from '@/lib/supabase';
 
 // Demo data for when Supabase isn't configured
 const DEMO_DEADLINES = [
