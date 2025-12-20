@@ -56,8 +56,8 @@ serve(async (req: Request) => {
         accounts_next_due: data.accounts?.next_accounts?.due_on || null,
         confirmation_statement_next_due: data.confirmation_statement?.next_due || null,
         company_status: data.company_status
-      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" }
-     });
+      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
 
     // MODE 2: SEARCH (If query is provided)
