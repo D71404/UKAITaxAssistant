@@ -107,20 +107,40 @@ export const api = {
 
   // Deadline helpers
   async getDeadlines(profileType) {
-    if (!supabase) return [];
-    
-    let query = supabase
-      .from('deadlines')
-      .select('*')
-      .order('due_date', { ascending: true });
-
-    if (profileType) {
-      query = query.or(`profile_type.eq.${profileType},profile_type.eq.both`);
+    if (!supabase) {
+      console.error('Supabase client not initialized');
+      return [];
     }
+    
+    try {
+      // Try fetching without any filters first
+      const { data, error, status, statusText } = await supabase
+        .from('deadlines')
+        .select('*');
 
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
+      console.log('Supabase response:', { data, error, status, statusText });
+      
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
+      
+      // Filter and sort client-side
+      let filtered = data || [];
+      if (profileType && filtered.length > 0) {
+        filtered = filtered.filter(d => 
+          d.profile_type === profileType || d.profile_type === 'both'
+        );
+      }
+      
+      // Sort by due_date
+      filtered.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+      
+      return filtered;
+    } catch (err) {
+      console.error('getDeadlines error:', err);
+      throw err;
+    }
   },
 
   // Ask Accountant (Edge Function)
