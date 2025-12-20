@@ -126,7 +126,7 @@ export const api = {
   // Ask Accountant (Edge Function)
   async askAccountant(query, profileId) {
     if (!supabase) throw new Error('Supabase not configured');
-    const { data, error } = await supabase.functions.invoke('ask-accountant', {
+    const { data, error } = await supabase.functions.invoke('tax-whisper', {
       body: { query, profile_id: profileId },
     });
     if (error) throw error;
