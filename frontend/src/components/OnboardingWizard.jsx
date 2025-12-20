@@ -29,7 +29,15 @@ const OnboardingWizard = ({ onComplete }) => {
   const [searchError, setSearchError] = useState('');
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [isVatRegistered, setIsVatRegistered] = useState(false);
+  const [vatStaggerGroup, setVatStaggerGroup] = useState('');
   const [hasPaye, setHasPaye] = useState(false);
+
+  // VAT Stagger Group options (HMRC standard groupings)
+  const vatStaggerOptions = [
+    { value: 'group1', label: 'March / June / September / December' },
+    { value: 'group2', label: 'April / July / October / January' },
+    { value: 'group3', label: 'May / August / November / February' },
+  ];
 
   // Search Companies House API via Edge Function
   const handleSearch = async (query) => {
