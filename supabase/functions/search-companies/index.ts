@@ -51,6 +51,7 @@ serve(async (req: Request) => {
         accounts_next_due: data.accounts?.next_accounts?.due_on || null,
         confirmation_statement_next_due: data.confirmation_statement?.next_due || null,
         company_status: data.company_status
+        incorporationDate: fullProfile.date_of_creation || "N/A",
       }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
