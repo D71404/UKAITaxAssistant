@@ -125,6 +125,7 @@ const OnboardingWizard = ({ onComplete }) => {
         company_type: data.company_type,
         // Check multiple possible field names for date of creation
         date_of_creation: data.date_of_creation || data.dateOfCreation || data.incorporation_date || data.incorporationDate || null,
+        incorporationDate: data.date_of_creation || data.dateOfCreation || data.incorporation_date || data.incorporationDate || null,
         registered_office_address: data.registered_office_address,
         sic_codes: data.sic_codes || [],
         primary_sic_code: data.primary_sic_code || (data.sic_codes && data.sic_codes[0]) || null,
@@ -132,6 +133,7 @@ const OnboardingWizard = ({ onComplete }) => {
         confirmation_statement_next_due: data.confirmation_statement_next_due || data.confirmation_statement?.next_due || null,
       };
 
+      console.log('API Response data:', data);
       console.log('Mapped fullProfile:', fullProfile);
 
       setSelectedCompany(fullProfile);
