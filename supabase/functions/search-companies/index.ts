@@ -44,6 +44,7 @@ serve(async (req: Request) => {
         company_name: data.company_name,
         company_number: data.company_number,
         registered_office_address: data.registered_office_address,
+        date_of_creation: data.date_of_creation,
         // The profile endpoint ALWAYS has these details:
         sic_codes: data.sic_codes || [],
         primary_sic_code: (data.sic_codes && data.sic_codes[0]) || "N/A",
