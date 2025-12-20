@@ -101,3 +101,146 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Build a UK voice accountant app called TaxWhisper with mobile-first UI, Supabase backend, ElevenLabs voice, and Companies House API integration. Features include company search onboarding, VAT stagger group selection, and tax deadline tracking."
+
+backend:
+  - task: "Supabase Edge Function - search-companies (two-step fetch)"
+    implemented: true
+    working: "NA"
+    file: "supabase/functions/search-companies/index.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Edge function handles both search by name (query) and fetch by company_number. Returns full company profile with SIC codes, incorporation date, accounts due dates."
+
+  - task: "Supabase Edge Function - tax-whisper (AI chat)"
+    implemented: true
+    working: "NA"
+    file: "supabase/functions/tax-whisper/index.ts"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "AI chat function using Vertex AI. Fixed API call reference from 'ask-accountant' to 'tax-whisper' in frontend."
+
+frontend:
+  - task: "Splash Screen and Auth Pages"
+    implemented: true
+    working: true
+    file: "frontend/src/components/SplashScreen.jsx, AuthPage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Splash screen with Get Started button, Auth page with Sign In/Sign Up tabs, password visibility toggle working."
+
+  - task: "Onboarding Wizard - Company Search (Step 1)"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/OnboardingWizard.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Company search calls search-companies Edge Function. Results displayed with company name, number, status."
+
+  - task: "Onboarding Wizard - Company Confirmation (Step 2)"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/OnboardingWizard.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Displays full company profile including SIC codes, incorporation date, accounts due dates from two-step fetch."
+
+  - task: "Onboarding Wizard - VAT Stagger Group Dropdown (Step 3)"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/OnboardingWizard.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Conditional VAT stagger group dropdown appears when VAT Registered toggle is ON. Validation added - cannot complete without selecting stagger group if VAT registered. Saves vat_stagger_group to profile."
+
+  - task: "Main App - Chat Tab"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/tabs/ChatTab.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Chat interface with ElevenLabs voice support and text input fallback. Calls tax-whisper Edge Function."
+
+  - task: "Main App - Deadlines Tab"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/tabs/DeadlinesTab.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Displays tax deadlines from Supabase. Filter tabs for All/Upcoming/Past. Color-coded badges based on days until due."
+
+  - task: "Main App - Profile Tab"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/tabs/ProfileTab.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Displays user profile with company details, VAT status, VAT stagger group (if applicable), PAYE status. Sign out button."
+
+  - task: "App Routing and Navigation"
+    implemented: true
+    working: true
+    file: "frontend/src/App.js, MainApp.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Protected routes - redirects to auth if not logged in, to onboarding if profile not created, to main app if onboarding complete. Bottom navigation in main app."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Onboarding Wizard - Company Search (Step 1)"
+    - "Onboarding Wizard - Company Confirmation (Step 2)"
+    - "Onboarding Wizard - VAT Stagger Group Dropdown (Step 3)"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Fixed Edge Function reference (ask-accountant -> tax-whisper). Added VAT stagger group validation and storage. Added VAT period display in ProfileTab. All high-priority tasks are implemented. Please test the onboarding flow end-to-end including company search, confirmation with SIC codes/dates, and VAT stagger group selection. Supabase credentials are configured in frontend/.env.local."
