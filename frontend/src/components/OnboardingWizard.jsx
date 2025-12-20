@@ -339,11 +339,13 @@ const OnboardingWizard = ({ onComplete }) => {
                   <div>
                     <p className="text-slate-400 text-sm">Incorporation Date</p>
                     <p className="text-white font-medium">
-                      {new Date(selectedCompany.date_of_creation).toLocaleDateString('en-GB', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
+                      {selectedCompany.date_of_creation 
+                        ? new Date(selectedCompany.date_of_creation).toLocaleDateString('en-GB', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })
+                        : 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -352,9 +354,43 @@ const OnboardingWizard = ({ onComplete }) => {
                   <Briefcase className="w-5 h-5 text-emerald-400 mt-0.5" />
                   <div>
                     <p className="text-slate-400 text-sm">SIC Code</p>
-                    <p className="text-white font-medium">{selectedCompany.sic_codes?.[0] || 'N/A'}</p>
+                    <p className="text-white font-medium">
+                      {selectedCompany.primary_sic_code || selectedCompany.sic_codes?.[0] || 'N/A'}
+                    </p>
                   </div>
                 </div>
+
+                {selectedCompany.accounts_next_due && (
+                  <div className="flex items-start gap-3">
+                    <Calendar className="w-5 h-5 text-amber-400 mt-0.5" />
+                    <div>
+                      <p className="text-slate-400 text-sm">Next Accounts Due</p>
+                      <p className="text-white font-medium">
+                        {new Date(selectedCompany.accounts_next_due).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {selectedCompany.confirmation_statement_next_due && (
+                  <div className="flex items-start gap-3">
+                    <Calendar className="w-5 h-5 text-cyan-400 mt-0.5" />
+                    <div>
+                      <p className="text-slate-400 text-sm">Confirmation Statement Due</p>
+                      <p className="text-white font-medium">
+                        {new Date(selectedCompany.confirmation_statement_next_due).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
