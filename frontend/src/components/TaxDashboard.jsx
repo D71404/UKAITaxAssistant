@@ -394,7 +394,15 @@ const TaxDashboard = () => {
         <div className="bg-amber-500/10 border-b border-amber-500/20">
           <div className="container mx-auto px-4 py-2">
             <p className="text-amber-400 text-sm text-center">
-              📊 Demo Mode - Configure Supabase credentials in .env.local for live data
+              {demoReason === 'not_configured' && (
+                <>📊 Demo Mode - Configure Supabase credentials in .env.local for live data</>
+              )}
+              {demoReason === 'tables_empty' && (
+                <>📊 Using sample data - Run the SQL seed script in Supabase to populate your deadlines</>
+              )}
+              {demoReason === 'error' && (
+                <>⚠️ Could not load data from Supabase - Showing sample data</>
+              )}
             </p>
           </div>
         </div>
