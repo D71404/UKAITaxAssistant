@@ -89,10 +89,15 @@ const TaxDashboard = () => {
       return;
     }
 
+    // Reset voice failed state when trying again
+    setVoiceFailed(false);
+    setMicrophoneError('');
+
     try {
       // Check if mediaDevices API is available
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert('Your browser does not support audio input. Please use a modern browser like Chrome or Firefox.');
+        setVoiceFailed(true);
+        setMicrophoneError('Browser does not support audio input');
         return;
       }
 
@@ -106,14 +111,17 @@ const TaxDashboard = () => {
     } catch (error) {
       console.error('Failed to start voice session:', error);
       
+      // Set voice failed so we show text input fallback
+      setVoiceFailed(true);
+      
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-        alert('Microphone access denied. Please allow microphone access in your browser settings to use voice features.');
+        setMicrophoneError('Microphone access denied. Please allow access in browser settings.');
       } else if (error.name === 'NotFoundError' || error.message?.includes('Requested device not found')) {
-        alert('No microphone detected. Please connect a microphone and try again.\n\nIf you have a microphone connected, check your browser settings to ensure it has permission to access audio devices.');
+        setMicrophoneError('No microphone detected. Please connect a microphone.');
       } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
-        alert('Could not access your microphone. It may be in use by another application. Please close other apps using the microphone and try again.');
+        setMicrophoneError('Microphone in use by another app. Please close other apps.');
       } else {
-        alert(`Failed to start voice session: ${error.message}\n\nPlease ensure:\n1. A microphone is connected\n2. Browser has microphone permission\n3. No other app is using the microphone`);
+        setMicrophoneError(error.message || 'Could not access microphone');
       }
     }
   }, [agentId, conversation]);
