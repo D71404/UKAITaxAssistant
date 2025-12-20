@@ -295,8 +295,8 @@ const TaxDashboard = () => {
               >
                 <CardContent className="p-8">
                   <div className="flex flex-col items-center text-center space-y-6">
-                    {/* Show different UI based on microphone availability */}
-                    {hasMicrophone ? (
+                    {/* Show different UI based on voice failure state */}
+                    {!voiceFailed ? (
                       <>
                         {/* Voice Status Indicator */}
                         <div className={`relative ${isConnected ? 'animate-pulse' : ''}`}>
