@@ -165,6 +165,12 @@ const OnboardingWizard = ({ onComplete }) => {
   };
 
   const handleComplete = async () => {
+    // Validate VAT stagger group if VAT registered
+    if (isVatRegistered && !vatStaggerGroup) {
+      alert('Please select your VAT stagger group before continuing.');
+      return;
+    }
+
     setLoading(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -185,6 +191,7 @@ const OnboardingWizard = ({ onComplete }) => {
         accounts_next_due: selectedCompany?.accounts_next_due,
         confirmation_statement_next_due: selectedCompany?.confirmation_statement_next_due,
         is_vat_registered: isVatRegistered,
+        vat_stagger_group: isVatRegistered ? vatStaggerGroup : null,
         has_paye: hasPaye,
       });
 
