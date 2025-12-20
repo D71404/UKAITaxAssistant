@@ -28,7 +28,7 @@ import {
   Phone,
   PhoneOff,
 } from 'lucide-react';
-import { api, isConfigured } from '@/lib/supabase';
+import { api } from '@/lib/supabase';
 
 const TaxDashboard = () => {
   // State management
