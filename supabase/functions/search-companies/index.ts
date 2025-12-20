@@ -14,22 +14,6 @@ interface SearchRequest {
   query: string;
 }
 
-interface CompanyResult {
-  company_number: string;
-  company_name: string;
-  company_status: string;
-  company_type: string;
-  date_of_creation: string;
-  registered_office_address: {
-    address_line_1?: string;
-    address_line_2?: string;
-    locality?: string;
-    postal_code?: string;
-    country?: string;
-  };
-  sic_codes?: string[];
-}
-
 serve(async (req: Request) => {
   // Handle CORS preflight request
   if (req.method === "OPTIONS") {
@@ -125,8 +109,12 @@ serve(async (req: Request) => {
       company_status: item.company_status,
       company_type: item.company_type,
       date_of_creation: item.date_of_creation,
-      registered_office_address: item.address_snippet || item.registered_office_address || {},
+      // FIX 1: Prioritize the object, not the string snippet
+      registered_office_address: item.registered_office_address || {}, 
+      address_snippet: item.address_snippet, // Keep snippet as a separate helpful field
       sic_codes: item.sic_codes || [],
+      // FIX 2: Create a helper field for the UI to use easily
+      primary_sic_code: item.sic_codes && item.sic_codes.length > 0 ? item.sic_codes[0] : null
     }));
 
     return new Response(
