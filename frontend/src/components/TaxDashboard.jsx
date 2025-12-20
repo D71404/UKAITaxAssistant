@@ -253,9 +253,14 @@ const TaxDashboard = () => {
         Promise.resolve([]),
       ]);
 
-      setDeadlines(deadlinesData);
+      // Use demo data if Supabase tables are empty (not yet seeded)
+      const filteredDemoDeadlines = DEMO_DEADLINES
+        .filter((d) => d.profile_type === profileType || d.profile_type === 'both')
+        .sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+      
+      setDeadlines(deadlinesData.length > 0 ? deadlinesData : filteredDemoDeadlines);
       setExpenses(expensesData.length > 0 ? expensesData : DEMO_EXPENSES);
-      setIsDemo(false);
+      setIsDemo(deadlinesData.length === 0 && expensesData.length === 0);
     } catch (err) {
       console.error('Error loading data:', err);
       // Fallback to demo data on error
