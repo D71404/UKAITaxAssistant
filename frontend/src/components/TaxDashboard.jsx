@@ -195,21 +195,9 @@ const TaxDashboard = () => {
     setChatResponse(null);
 
     try {
-      // In demo mode, return a mock response
-      if (isDemo) {
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-        setChatResponse({
-          answer:
-            profileType === 'business'
-              ? 'According to BIM45000, office equipment used wholly for business purposes is generally tax deductible. Keep detailed records of purchases and ensure items are used primarily for business. For your Corporation Tax return, remember the deadline is typically 12 months after your accounting period ends.'
-              : 'According to BIM37000, if you work from home regularly, you can claim a proportion of household costs. HMRC allows a simplified flat rate of £6 per week without detailed records. Your Self Assessment deadline for the 2023-24 tax year is 31st January 2025.',
-          sources: profileType === 'business' ? ['BIM45000', 'CTM04000'] : ['BIM37000', 'SA100'],
-        });
-      } else {
-        // Call the actual Edge Function
-        const response = await api.askAccountant(chatQuery, 'demo-profile-id');
-        setChatResponse(response);
-      }
+      // Call the Supabase Edge Function
+      const response = await api.askAccountant(chatQuery, 'demo-profile-id');
+      setChatResponse(response);
     } catch (err) {
       console.error('Chat error:', err);
       setChatResponse({
