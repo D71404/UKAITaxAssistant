@@ -238,6 +238,7 @@ const TaxDashboard = () => {
       if (!isConfigured) {
         // Use demo data - filter and sort by date
         setIsDemo(true);
+        setDemoReason('not_configured');
         const filteredDeadlines = DEMO_DEADLINES
           .filter((d) => d.profile_type === profileType || d.profile_type === 'both')
           .sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
@@ -259,13 +260,16 @@ const TaxDashboard = () => {
         .filter((d) => d.profile_type === profileType || d.profile_type === 'both')
         .sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
       
+      const usingDemoData = deadlinesData.length === 0;
       setDeadlines(deadlinesData.length > 0 ? deadlinesData : filteredDemoDeadlines);
       setExpenses(expensesData.length > 0 ? expensesData : DEMO_EXPENSES);
-      setIsDemo(deadlinesData.length === 0 && expensesData.length === 0);
+      setIsDemo(usingDemoData);
+      setDemoReason(usingDemoData ? 'tables_empty' : '');
     } catch (err) {
       console.error('Error loading data:', err);
       // Fallback to demo data on error
       setIsDemo(true);
+      setDemoReason('error');
       const filteredDeadlines = DEMO_DEADLINES
         .filter((d) => d.profile_type === profileType || d.profile_type === 'both')
         .sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
