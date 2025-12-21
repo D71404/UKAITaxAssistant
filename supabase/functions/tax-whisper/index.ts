@@ -1,9 +1,19 @@
-// TaxWhisper - Ask Accountant Edge Function
+// TaxWhisper - Context-Aware AI Tax Advisor Edge Function
 // Supabase Edge Function (Deno Runtime)
-// Uses Vertex AI REST API for embeddings and chat
+// Fetches user profile and provides personalized UK tax advice
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
+
+// ==============================================
+// CORS HEADERS
+// ==============================================
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 // ==============================================
 // TYPE DEFINITIONS
@@ -11,26 +21,30 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 
 interface RequestBody {
   query: string;
-  profile_id: string;
+  profile_id?: string;
+}
+
+interface UserProfile {
+  id: string;
+  user_id: string;
+  type: string;
+  business_name: string | null;
+  company_number: string | null;
+  registered_address: string | null;
+  incorporation_date: string | null;
+  sic_codes: string[] | null;
+  primary_sic_code: string | null;
+  accounts_next_due: string | null;
+  confirmation_statement_next_due: string | null;
+  company_status: string | null;
+  is_vat_registered: boolean;
+  vat_stagger_group: string | null;
+  has_paye: boolean;
 }
 
 interface GoogleAuthToken {
   access_token: string;
   expires_at: number;
-}
-
-interface HMRCDocument {
-  id: number;
-  content: string;
-  hmrc_manual_ref: string;
-  similarity: number;
-}
-
-interface Deadline {
-  title: string;
-  due_date: string;
-  profile_type: string;
-  description: string;
 }
 
 // ==============================================
@@ -40,25 +54,19 @@ interface Deadline {
 let cachedToken: GoogleAuthToken | null = null;
 
 async function getGoogleAccessToken(): Promise<string> {
-  // Return cached token if still valid (with 5 min buffer)
   if (cachedToken && Date.now() < cachedToken.expires_at - 300000) {
     return cachedToken.access_token;
   }
 
-const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
+  const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
   if (!serviceAccountJson) {
-    throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON not configured");
+    throw new Error("GOOGLE_SERVICE_ACCOUNT not configured");
   }
 
   const serviceAccount = JSON.parse(serviceAccountJson);
-  
-  // Create JWT for Google OAuth
   const now = Math.floor(Date.now() / 1000);
-  const jwtHeader = {
-    alg: "RS256",
-    typ: "JWT",
-  };
-
+  
+  const jwtHeader = { alg: "RS256", typ: "JWT" };
   const jwtPayload = {
     iss: serviceAccount.client_email,
     scope: "https://www.googleapis.com/auth/cloud-platform",
@@ -67,7 +75,6 @@ const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
     iat: now,
   };
 
-  // Base64URL encode
   const encoder = new TextEncoder();
   const base64UrlEncode = (data: Uint8Array): string => {
     return btoa(String.fromCharCode(...data))
@@ -80,7 +87,6 @@ const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
   const payloadB64 = base64UrlEncode(encoder.encode(JSON.stringify(jwtPayload)));
   const signInput = `${headerB64}.${payloadB64}`;
 
-  // Import private key and sign
   const pemContent = serviceAccount.private_key
     .replace(/-----BEGIN PRIVATE KEY-----/, "")
     .replace(/-----END PRIVATE KEY-----/, "")
@@ -105,7 +111,6 @@ const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
   const signatureB64 = base64UrlEncode(new Uint8Array(signature));
   const jwt = `${signInput}.${signatureB64}`;
 
-  // Exchange JWT for access token
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -116,12 +121,10 @@ const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
   });
 
   if (!tokenResponse.ok) {
-    const errorText = await tokenResponse.text();
-    throw new Error(`Failed to get access token: ${errorText}`);
+    throw new Error(`Failed to get access token: ${await tokenResponse.text()}`);
   }
 
   const tokenData = await tokenResponse.json();
-  
   cachedToken = {
     access_token: tokenData.access_token,
     expires_at: Date.now() + (tokenData.expires_in * 1000),
@@ -131,44 +134,123 @@ const serviceAccountJson = Deno.env.get("GOOGLE_SERVICE_ACCOUNT");
 }
 
 // ==============================================
-// VERTEX AI API CALLS
+// HELPER FUNCTIONS
 // ==============================================
 
-async function generateEmbedding(text: string): Promise<number[]> {
-  const accessToken = await getGoogleAccessToken();
-  const projectId = Deno.env.get("GCP_PROJECT_ID") || "my-hackathon-project";
-  const region = Deno.env.get("GCP_REGION") || "us-central1";
+function getSICDescription(sicCode: string): string {
+  const sicDescriptions: Record<string, string> = {
+    "62": "Software & IT Services",
+    "70": "Management Consultancy",
+    "41": "Construction",
+    "47": "Retail",
+    "56": "Food & Beverage",
+    "74": "Professional Services",
+    "86": "Healthcare",
+    "85": "Education",
+    "64": "Financial Services",
+    "69": "Accountancy & Legal",
+  };
   
-  const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/text-embedding-004:predict`;
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      instances: [{ content: text }],
-    }),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Embedding API error: ${errorText}`);
-  }
-
-  const data = await response.json();
-  return data.predictions[0].embeddings.values;
+  const prefix = sicCode?.substring(0, 2) || "";
+  return sicDescriptions[prefix] || "General Business";
 }
 
-async function generateChatResponse(prompt: string, systemInstruction: string): Promise<string> {
+function getVatPeriodDescription(staggerGroup: string | null): string {
+  const periods: Record<string, string> = {
+    "group1": "March, June, September, December",
+    "group2": "April, July, October, January", 
+    "group3": "May, August, November, February",
+  };
+  return staggerGroup ? periods[staggerGroup] || "Unknown" : "N/A";
+}
+
+function calculateDaysUntil(dateStr: string | null): string {
+  if (!dateStr) return "Unknown";
+  const date = new Date(dateStr);
+  const today = new Date();
+  const days = Math.ceil((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  if (days < 0) return "OVERDUE";
+  if (days === 0) return "TODAY";
+  return `${days} days`;
+}
+
+// ==============================================
+// BUILD CONTEXT-AWARE SYSTEM PROMPT
+// ==============================================
+
+function buildSystemPrompt(profile: UserProfile | null): string {
+  const currentDate = new Date().toLocaleDateString('en-GB', { 
+    day: 'numeric', month: 'long', year: 'numeric' 
+  });
+
+  if (!profile) {
+    return `You are TaxWhisper, an expert UK AI Accountant backed by HMRC guidelines.
+    
+Today's Date: ${currentDate}
+
+You don't have specific profile data for this user. Provide general UK tax guidance and ask clarifying questions about their business type, VAT status, etc. to give more tailored advice.
+
+RULES:
+- Answer based strictly on UK Tax Law
+- Keep answers concise (2-3 sentences max, suitable for voice)
+- If unsure, recommend checking HMRC.gov.uk or consulting an accountant
+- Mention relevant deadlines if applicable`;
+  }
+
+  const industry = getSICDescription(profile.primary_sic_code || profile.sic_codes?.[0] || "");
+  const vatPeriod = getVatPeriodDescription(profile.vat_stagger_group);
+  const accountsDue = calculateDaysUntil(profile.accounts_next_due);
+  const confirmationDue = calculateDaysUntil(profile.confirmation_statement_next_due);
+
+  return `You are TaxWhisper, an expert UK AI Accountant backed by HMRC guidelines.
+
+Today's Date: ${currentDate}
+
+═══════════════════════════════════════════
+CLIENT PROFILE (Use this to personalize advice)
+═══════════════════════════════════════════
+• Company Name: ${profile.business_name || "Not specified"}
+• Company Number: ${profile.company_number || "Not registered"}
+• Status: ${profile.company_status?.toUpperCase() || "Unknown"}
+• Industry: ${industry} (SIC: ${profile.sic_codes?.join(", ") || profile.primary_sic_code || "Unknown"})
+• Incorporated: ${profile.incorporation_date ? new Date(profile.incorporation_date).toLocaleDateString('en-GB') : "Unknown"}
+
+═══════════════════════════════════════════
+TAX STATUS
+═══════════════════════════════════════════
+• VAT Registered: ${profile.is_vat_registered ? "YES" : "NO"}
+${profile.is_vat_registered ? `• VAT Return Periods: ${vatPeriod}` : ""}
+• PAYE Employer: ${profile.has_paye ? "YES (has employees)" : "NO (director only)"}
+
+═══════════════════════════════════════════
+UPCOMING DEADLINES
+═══════════════════════════════════════════
+• Next Accounts Filing: ${profile.accounts_next_due || "Unknown"} (${accountsDue})
+• Confirmation Statement: ${profile.confirmation_statement_next_due || "Unknown"} (${confirmationDue})
+
+═══════════════════════════════════════════
+INSTRUCTIONS
+═══════════════════════════════════════════
+1. PERSONALIZE your answers using the client profile above
+2. If they're in Construction (SIC 41-43), mention CIS (Construction Industry Scheme)
+3. If they're in IT/Software (SIC 62), mention IR35/Off-payroll rules
+4. If VAT registered, calculate VAT deadlines based on their stagger group
+5. If they ask about Corporation Tax, use their incorporation date to calculate the accounting period
+6. Keep answers CONCISE (2-3 sentences max) - this will be read aloud via voice
+7. Always cite HMRC manual references when giving specific advice
+8. If deadline is approaching (<30 days), WARN them prominently`;
+}
+
+// ==============================================
+// VERTEX AI CALL
+// ==============================================
+
+async function generateChatResponse(userQuery: string, systemPrompt: string): Promise<string> {
   const accessToken = await getGoogleAccessToken();
   const projectId = Deno.env.get("GCP_PROJECT_ID") || "my-hackathon-project";
   const region = Deno.env.get("GCP_REGION") || "us-central1";
   
-  // Using Gemini 3.0 Flash for low latency
-// Update this line in your code:
-const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-3-flash:generateContent`;
+  const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-1.5-flash:generateContent`;
 
   const response = await fetch(url, {
     method: "POST",
@@ -180,11 +262,11 @@ const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId
       contents: [
         {
           role: "user",
-          parts: [{ text: prompt }],
+          parts: [{ text: userQuery }],
         },
       ],
       systemInstruction: {
-        parts: [{ text: systemInstruction }],
+        parts: [{ text: systemPrompt }],
       },
       generationConfig: {
         temperature: 0.3,
@@ -197,11 +279,12 @@ const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Chat API error: ${errorText}`);
+    console.error("Vertex AI Error:", errorText);
+    throw new Error(`Chat API error: ${response.status}`);
   }
 
   const data = await response.json();
-  return data.candidates[0].content.parts[0].text;
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || "I apologize, I couldn't generate a response. Please try again.";
 }
 
 // ==============================================
@@ -209,145 +292,88 @@ const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId
 // ==============================================
 
 serve(async (req: Request) => {
-  // Handle CORS
+  // Handle CORS preflight
   if (req.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-      },
-    });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   try {
-    // Parse request body
-    const { query, profile_id }: RequestBody = await req.json();
-
-    if (!query || !profile_id) {
-      return new Response(
-        JSON.stringify({ error: "Missing required fields: query, profile_id" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    // Initialize Supabase client
+    // 1. Initialize Supabase Client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Step 1: Get user profile type
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("type, business_name")
-      .eq("id", profile_id)
-      .single();
+    // 2. Get User from Authorization Header
+    const authHeader = req.headers.get("Authorization");
+    let userId: string | null = null;
+    
+    if (authHeader) {
+      const token = authHeader.replace("Bearer ", "");
+      const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+      if (!userError && user) {
+        userId = user.id;
+      }
+    }
 
-    if (profileError || !profile) {
+    // 3. Parse Request Body
+    const body: RequestBody = await req.json();
+    const userQuery = body.query;
+
+    if (!userQuery) {
       return new Response(
-        JSON.stringify({ error: "Profile not found" }),
-        { status: 404, headers: { "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Missing required field: query" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Step 2: Generate embedding for the query
-    console.log("Generating embedding for query...");
-    const queryEmbedding = await generateEmbedding(query);
+    // 4. Fetch User Profile (if authenticated)
+    let profile: UserProfile | null = null;
+    
+    if (userId) {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", userId)
+        .single();
 
-    // Step 3: Vector similarity search on hmrc_knowledge
-    console.log("Searching HMRC knowledge base...");
-    const { data: relevantDocs, error: searchError } = await supabase.rpc(
-      "match_hmrc_documents",
-      {
-        query_embedding: queryEmbedding,
-        match_count: 3,
-        match_threshold: 0.5,
+      if (!error && data) {
+        profile = data as UserProfile;
+        console.log("Loaded profile for user:", profile.business_name);
+      } else {
+        console.log("No profile found for user, proceeding with generic advice");
       }
-    );
+    }
 
-    const hmrcDocs: HMRCDocument[] = relevantDocs || [];
+    // 5. Build Context-Aware System Prompt
+    const systemPrompt = buildSystemPrompt(profile);
+    console.log("System prompt built with profile context:", !!profile);
 
-    // Step 4: Fetch upcoming deadlines
-    console.log("Fetching upcoming deadlines...");
-    const today = new Date().toISOString().split("T")[0];
-    const { data: deadlines } = await supabase
-      .from("deadlines")
-      .select("title, due_date, profile_type, description")
-      .or(`profile_type.eq.${profile.type},profile_type.eq.both`)
-      .gte("due_date", today)
-      .order("due_date", { ascending: true })
-      .limit(3);
+    // 6. Generate AI Response
+    const answer = await generateChatResponse(userQuery, systemPrompt);
 
-    const upcomingDeadlines: Deadline[] = deadlines || [];
-
-    // Step 5: Construct the prompt
-    const contextualPrompt = `
-## User Query
-${query}
-
-## User Profile
-- Profile Type: ${profile.type.toUpperCase()}
-${profile.business_name ? `- Business Name: ${profile.business_name}` : ""}
-
-## Relevant HMRC Tax Rules
-${hmrcDocs.length > 0 
-  ? hmrcDocs.map((doc, i) => `${i + 1}. [${doc.hmrc_manual_ref || "HMRC"}] ${doc.content}`).join("\n\n")
-  : "No specific rules found. Provide general guidance."}
-
-## Upcoming Tax Deadlines
-${upcomingDeadlines.length > 0
-  ? upcomingDeadlines.map(d => `- ${d.title}: ${d.due_date}`).join("\n")
-  : "No upcoming deadlines found."}
-
-## Instructions
-Provide a helpful, concise answer suitable for voice output (under 3 sentences). Always cite HMRC manual references when available.
-`;
-
-    const systemInstruction = `You are TaxWhisper, an expert UK tax advisor specializing in HMRC regulations.
-
-CRITICAL RULES:
-1. ALWAYS check the user's profile type before answering:
-   - For BUSINESS profiles: Focus on Corporation Tax, VAT, PAYE, allowable business expenses
-   - For PERSONAL profiles: Focus on Income Tax, Self Assessment, personal allowances, CGT
-2. ALWAYS cite the specific HMRC manual reference (e.g., "According to BIM47000...") when giving advice
-3. Keep answers CONCISE (under 3 sentences) - this will be read aloud
-4. If unsure, say "I recommend checking HMRC.gov.uk or consulting an accountant"
-5. Never give advice outside UK tax jurisdiction
-6. Mention relevant upcoming deadlines if they apply to the query`;
-
-    // Step 6: Generate response using Gemini
-    console.log("Generating AI response...");
-    const answer = await generateChatResponse(contextualPrompt, systemInstruction);
-
+    // 7. Return Response
     return new Response(
       JSON.stringify({
         answer,
-        profile_type: profile.type,
-        sources: hmrcDocs.map(d => d.hmrc_manual_ref).filter(Boolean),
-        upcoming_deadlines: upcomingDeadlines,
+        profile_loaded: !!profile,
+        company_name: profile?.business_name || null,
       }),
       {
         status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
+
   } catch (error) {
     console.error("Error:", error);
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: "Internal server error",
-        details: error instanceof Error ? error.message : "Unknown error"
+        details: error instanceof Error ? error.message : "Unknown error",
       }),
-      { 
-        status: 500, 
-        headers: { 
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        } 
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
   }
