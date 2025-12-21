@@ -267,7 +267,7 @@ const VoiceTab = () => {
                   className="bg-slate-800/50 border-slate-700"
                 >
                   <CardContent className="p-3">
-                    <p className="text-slate-300 text-sm">"{example}"</p>
+                    <p className="text-slate-300 text-sm">&ldquo;{example}&rdquo;</p>
                   </CardContent>
                 </Card>
               ))}
