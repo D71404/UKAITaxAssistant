@@ -92,15 +92,20 @@ const VoiceTab = () => {
 
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // Pass user profile data to ElevenLabs session
+      // Build voice context with profile data for ElevenLabs
+      const voiceContext = {
+        company_name: profile?.business_name || "Unknown Company",
+        sic_code: profile?.sic_codes?.[0] || "General Business",
+        vat_status: profile?.is_vat_registered ? "VAT Registered" : "Not VAT Registered",
+        incorporation_date: profile?.incorporation_date || "Unknown Date",
+        profile_id: profile?.id // CRITICAL: Needed for the Tool lookup
+      };
+
+      console.log("🎤 Sending context to ElevenLabs:", voiceContext);
+
       await conversation.startSession({ 
         agentId,
-        dynamicVariables: {
-          company_name: profile?.business_name || "your company",
-          sic_code: profile?.sic_codes?.[0] || "general business",
-          vat_status: profile?.is_vat_registered ? "Registered" : "Not Registered",
-          incorporation_date: profile?.incorporation_date || "unknown"
-        }
+        dynamicVariables: voiceContext
       });
     } catch (error) {
       console.error('Voice error:', error);
