@@ -1,139 +1,57 @@
-"use client"
+import React, { useRef } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { MessageSquare, Calendar, User, Mic, Plus } from "lucide-react";
 
-import * as React from "react"
-import { useRef } from "react"
-import { cn } from "@/lib/utils"
+function DockItem({ mouseX, icon: Icon, label, onClick, isActive }) {
+  const ref = useRef(null);
 
-const scaleValue = function (value, from, to) {
-  const scale = (to[1] - to[0]) / (from[1] - from[0])
-  const capped = Math.min(from[1], Math.max(from[0], value)) - from[0]
-  return Math.floor(capped * scale + to[0])
-}
+  const distance = useTransform(mouseX, (val) => {
+    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
+    return val - bounds.x - bounds.width / 2;
+  });
 
-export function DockIcon({
-  className,
-  icon: Icon,
-  onClick,
-  name,
-  isActive,
-  isAddButton,
-  handleIconHover,
-  iconSize,
-}) {
-  const ref = useRef(null)
+  const widthSync = useTransform(distance, [-150, 0, 150], [40, 80, 40]);
+  const width = useSpring(widthSync, { mass: 0.1, stiffness: 150, damping: 12 });
 
   return (
-    <li
+    <motion.div
       ref={ref}
-      style={{
-        transition: "width, height, margin-top, cubic-bezier(0.25, 1, 0.5, 1) 150ms",
-        "--icon-size": `${iconSize}px`,
-      }}
-      onMouseMove={handleIconHover}
+      style={{ width }}
+      className="aspect-square w-10 rounded-full bg-gray-800/80 border border-gray-700 flex items-center justify-center cursor-pointer hover:bg-gray-700 transition-colors relative group"
       onClick={onClick}
-      className={cn(
-        "icon group/li flex cursor-pointer items-center justify-center px-[calc(var(--icon-size)*0.075)]",
-        "h-[var(--icon-size)] w-[var(--icon-size)]",
-        "hover:-mt-[calc(var(--icon-size)/2)] hover:h-[calc(var(--icon-size)*1.5)] hover:w-[calc(var(--icon-size)*1.5)]",
-        "[&:hover+.icon]:w-[calc(var(--icon-size)*1.33)] [&:hover+.icon]:h-[calc(var(--icon-size)*1.33)] [&:hover+.icon]:-mt-[calc(var(--icon-size)*0.33)]",
-        "[&:hover+.icon+.icon]:w-[calc(var(--icon-size)*1.17)] [&:hover+.icon+.icon]:h-[calc(var(--icon-size)*1.17)] [&:hover+.icon+.icon]:-mt-[calc(var(--icon-size)*0.17)]",
-        "[&:has(+.icon:hover)]:w-[calc(var(--icon-size)*1.33)] [&:has(+.icon:hover)]:h-[calc(var(--icon-size)*1.33)] [&:has(+.icon:hover)]:-mt-[calc(var(--icon-size)*0.33)]",
-        "[&:has(+.icon+.icon:hover)]:w-[calc(var(--icon-size)*1.17)] [&:has(+.icon+.icon:hover)]:h-[calc(var(--icon-size)*1.17)] [&:has(+.icon+.icon:hover)]:-mt-[calc(var(--icon-size)*0.17)]",
-        className
-      )}
     >
-      <div
-        className={cn(
-          "group/a relative aspect-square w-full rounded-xl p-2 transition-all duration-200",
-          "flex items-center justify-center",
-          isAddButton
-            ? "bg-[#066c3a] shadow-lg shadow-[#066c3a]/30"
-            : isActive
-            ? "bg-[#1e6fb8] shadow-lg shadow-[#1e6fb8]/30"
-            : "bg-gradient-to-t from-gray-100 to-white border border-gray-200 shadow-sm hover:shadow-md"
-        )}
-      >
-        {/* Tooltip */}
-        <span className={cn(
-          "absolute -top-10 left-1/2 -translate-x-1/2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap",
-          "opacity-0 transition-opacity duration-200 group-hover/li:opacity-100 pointer-events-none",
-          "bg-gray-900 text-white shadow-lg"
-        )}>
-          {name}
-        </span>
-        
-        {/* Icon */}
-        {Icon && (
-          <Icon className={cn(
-            "w-6 h-6 transition-transform duration-200",
-            isAddButton || isActive ? "text-white" : "text-gray-600"
-          )} />
-        )}
-        
-        {/* Active indicator dot */}
-        {isActive && !isAddButton && (
-          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#1e6fb8]" />
-        )}
-      </div>
-    </li>
-  )
+      <Icon className={`w-5 h-5 ${isActive ? "text-teal-400" : "text-gray-400"}`} />
+      <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-2 py-1 bg-gray-900 text-xs text-white rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+        {label}
+      </span>
+      {isActive && (
+        <div className="absolute -bottom-2 w-1 h-1 bg-teal-400 rounded-full" />
+      )}
+    </motion.div>
+  );
 }
 
-export function Dock({
-  className,
-  children,
-  maxAdditionalSize = 5,
-  iconSize = 50,
-}) {
-  const dockRef = useRef(null)
-
-  const handleIconHover = React.useCallback((e) => {
-    if (!dockRef.current) return
-    const mousePos = e.clientX
-    const iconPosLeft = e.currentTarget.getBoundingClientRect().left
-    const iconWidth = e.currentTarget.getBoundingClientRect().width
-
-    const cursorDistance = (mousePos - iconPosLeft) / iconWidth
-    const offsetPixels = scaleValue(
-      cursorDistance,
-      [0, 1],
-      [maxAdditionalSize * -1, maxAdditionalSize]
-    )
-
-    dockRef.current.style.setProperty(
-      "--dock-offset-left",
-      `${offsetPixels * -1}px`
-    )
-
-    dockRef.current.style.setProperty(
-      "--dock-offset-right",
-      `${offsetPixels}px`
-    )
-  }, [maxAdditionalSize])
-
-  const childrenWithProps = React.useMemo(() => {
-    return React.Children.map(children, (child) =>
-      React.isValidElement(child)
-        ? React.cloneElement(child, {
-            handleIconHover,
-            iconSize,
-          })
-        : child
-    )
-  }, [children, handleIconHover, iconSize])
+export function Dock({ activeTab, onTabChange, onOpenExpense }) {
+  const mouseX = useMotionValue(Infinity);
 
   return (
-    <nav ref={dockRef} role="navigation" aria-label="Main Dock" className="flex justify-center">
-      <ul
-        className={cn(
-          "flex items-end gap-1 rounded-2xl border border-gray-200/80 bg-white/90 backdrop-blur-xl p-2 shadow-xl shadow-black/5",
-          className
-        )}
-      >
-        {childrenWithProps}
-      </ul>
-    </nav>
-  )
-}
+    <div 
+      className="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 pb-3 pt-2 rounded-2xl bg-gray-900/40 backdrop-blur-md border border-gray-800/50 flex items-end gap-3 z-50"
+      onMouseMove={(e) => mouseX.set(e.pageX)}
+      onMouseLeave={() => mouseX.set(Infinity)}
+    >
+      <DockItem mouseX={mouseX} icon={MessageSquare} label="Chat" isActive={activeTab === 'chat'} onClick={() => onTabChange('chat')} />
+      <DockItem mouseX={mouseX} icon={Calendar} label="Deadlines" isActive={activeTab === 'deadlines'} onClick={() => onTabChange('deadlines')} />
+      
+      <div className="mx-2 mb-1">
+        <button onClick={onOpenExpense} className="w-14 h-14 rounded-full bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-lg hover:scale-105 transition-transform group">
+          <Plus className="w-8 h-8 text-white group-hover:rotate-90 transition-transform duration-300" />
+        </button>
+      </div>
 
-export { scaleValue }
+      <DockItem mouseX={mouseX} icon={Mic} label="Voice" isActive={activeTab === 'voice'} onClick={() => onTabChange('voice')} />
+      <DockItem mouseX={mouseX} icon={User} label="Profile" isActive={activeTab === 'profile'} onClick={() => onTabChange('profile')} />
+    </div>
+  );
+}
+export default Dock;
