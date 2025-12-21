@@ -132,6 +132,18 @@ const ProfileTab = () => {
                 </div>
               )}
 
+              {profile.company_status && (
+                <div className="flex items-start gap-3">
+                  <CheckCircle className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <div>
+                    <p className="text-slate-500 text-xs">Status</p>
+                    <Badge className={profile.company_status === 'active' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}>
+                      {profile.company_status.charAt(0).toUpperCase() + profile.company_status.slice(1)}
+                    </Badge>
+                  </div>
+                </div>
+              )}
+
               {profile.registered_address && (
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-slate-500 mt-0.5" />
@@ -149,6 +161,66 @@ const ProfileTab = () => {
                     <p className="text-slate-500 text-xs">Incorporation Date</p>
                     <p className="text-white text-sm">
                       {new Date(profile.incorporation_date).toLocaleDateString('en-GB', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {(profile.sic_codes?.length > 0 || profile.primary_sic_code) && (
+                <div className="flex items-start gap-3">
+                  <Briefcase className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <div>
+                    <p className="text-slate-500 text-xs">
+                      SIC Code{profile.sic_codes?.length > 1 ? 's' : ''}
+                    </p>
+                    <p className="text-white text-sm">
+                      {profile.sic_codes?.length > 0 
+                        ? profile.sic_codes.join(', ') 
+                        : profile.primary_sic_code}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Filing Deadlines */}
+        {profile && (profile.accounts_next_due || profile.confirmation_statement_next_due) && (
+          <Card className="bg-slate-800/50 border-slate-700">
+            <CardContent className="p-4 space-y-4">
+              <h3 className="text-white font-medium flex items-center gap-2">
+                <Clock className="w-4 h-4 text-amber-400" />
+                Filing Deadlines
+              </h3>
+
+              {profile.accounts_next_due && (
+                <div className="flex items-start gap-3">
+                  <FileText className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <div>
+                    <p className="text-slate-500 text-xs">Next Accounts Due</p>
+                    <p className="text-white text-sm">
+                      {new Date(profile.accounts_next_due).toLocaleDateString('en-GB', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {profile.confirmation_statement_next_due && (
+                <div className="flex items-start gap-3">
+                  <FileText className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <div>
+                    <p className="text-slate-500 text-xs">Confirmation Statement Due</p>
+                    <p className="text-white text-sm">
+                      {new Date(profile.confirmation_statement_next_due).toLocaleDateString('en-GB', {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric',
