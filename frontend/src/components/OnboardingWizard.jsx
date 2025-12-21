@@ -198,7 +198,10 @@ const OnboardingWizard = ({ onComplete }) => {
       });
 
       if (error) throw error;
+      
+      // Update state and navigate to main app
       onComplete();
+      navigate('/app');
     } catch (err) {
       console.error('Error saving profile:', err);
       alert('Failed to save profile. Please try again.');
