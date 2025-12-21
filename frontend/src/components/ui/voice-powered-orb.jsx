@@ -110,9 +110,9 @@ const VoicePoweredOrb = ({
     }
 
     // Teal color palette matching the app theme
-    const vec3 baseColor1 = vec3(0.118, 0.435, 0.722); // #1e6fb8 blue
-    const vec3 baseColor2 = vec3(0.024, 0.424, 0.227); // #066c3a green
-    const vec3 baseColor3 = vec3(0.180, 0.710, 0.635); // Teal accent
+    const vec3 baseColor1 = vec3(0.180, 0.710, 0.635); // Teal primary
+    const vec3 baseColor2 = vec3(0.118, 0.435, 0.722); // #1e6fb8 blue
+    const vec3 baseColor3 = vec3(0.024, 0.424, 0.227); // #066c3a green
     const float innerRadius = 0.6;
     const float noiseScale = 0.65;
 
