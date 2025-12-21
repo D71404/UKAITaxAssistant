@@ -252,9 +252,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Onboarding Wizard - Company Search (Step 1)"
-    - "Onboarding Wizard - Company Confirmation (Step 2)"
-    - "Onboarding Wizard - VAT Stagger Group Dropdown (Step 3)"
+    - "Main App - Dock Navigation"
+    - "Main App - Chat Tab"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -262,3 +261,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Fixed Edge Function reference (ask-accountant -> tax-whisper). Added VAT stagger group validation and storage. Added VAT period display in ProfileTab. All high-priority tasks are implemented. Please test the onboarding flow end-to-end including company search, confirmation with SIC codes/dates, and VAT stagger group selection. Supabase credentials are configured in frontend/.env.local."
+  - agent: "main"
+    message: "PRIORITY FIX: Fixed broken Dock navigation - installed framer-motion, replaced dock.jsx with corrected code, updated MainApp.jsx. Also implemented Ruixen-styled prompt box on ChatTab with dark theme, auto-resize textarea, and transform options. Please test: 1) App loads without errors 2) Dock navigation works (Chat, Deadlines, Voice, Profile tabs) 3) ChatTab displays new Ruixen input style 4) Send button and transform options visible. Auth required - test through sign-in flow."
