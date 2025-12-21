@@ -1,9 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  Plus,
   X,
   Camera,
   Mic,
@@ -12,10 +11,9 @@ import {
   Loader2,
 } from 'lucide-react';
 
-const SmartExpenseButton = ({ isInline = false }) => {
+const SmartExpenseButton = ({ isOpen = false, setIsOpen }) => {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUploading, setIsUploading] = React.useState(false);
   const fileInputRef = useRef(null);
 
   const handleScanReceipt = () => {
