@@ -164,16 +164,17 @@ const ChatTab = () => {
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
               <PoundSterling className="w-7 h-7 text-white" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-white">TaxWhisper</h1>
-            <p className="text-xs text-slate-400">Your UK Tax Advisor</p>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">TaxWhisper</h1>
+              <p className="text-sm text-white/80">Your UK Tax Advisor</p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center px-6">
             <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-400/20 to-cyan-500/20 flex items-center justify-center mb-6">
