@@ -9,11 +9,10 @@ import {
   Mic,
   MessageSquare,
   Receipt,
-  Upload,
   Loader2,
 } from 'lucide-react';
 
-const SmartExpenseButton = ({ onStartVoice }) => {
+const SmartExpenseButton = ({ isInline = false }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
