@@ -209,6 +209,57 @@ const DeadlineCard = ({ icon: Icon, title, description, dueDate, status, referen
   );
 };
 
+// Past Filing card component (from Companies House)
+const PastFilingCard = ({ filing }) => {
+  // Get icon based on category
+  const getFilingIcon = (category) => {
+    switch (category) {
+      case 'accounts':
+        return FileText;
+      case 'confirmation-statement':
+        return Building2;
+      case 'annual-return':
+        return FileCheck;
+      default:
+        return FileCheck;
+    }
+  };
+
+  const Icon = getFilingIcon(filing.category);
+  const formattedDate = formatDate(filing.date);
+
+  return (
+    <Card className="border-gray-200 bg-white shadow-sm border-l-4 border-l-gray-300">
+      <CardContent className="p-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+            <Icon className="w-5 h-5 text-gray-500" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-gray-800 font-medium text-sm">{filing.description}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <Calendar className="w-3 h-3 text-gray-400" />
+                  <span className="text-gray-500 text-xs">{formattedDate}</span>
+                </div>
+              </div>
+              <span className="px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-500 whitespace-nowrap">
+                {filing.type}
+              </span>
+            </div>
+            {filing.paper_filed && (
+              <span className="inline-block mt-2 px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-700">
+                Paper Filed
+              </span>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const DeadlinesTab = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
