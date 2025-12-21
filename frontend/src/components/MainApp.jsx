@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import ChatTab from '@/components/tabs/ChatTab';
 import DeadlinesTab from '@/components/tabs/DeadlinesTab';
 import VoiceTab from '@/components/tabs/VoiceTab';
 import ProfileTab from '@/components/tabs/ProfileTab';
+import SmartExpenseButton from '@/components/SmartExpenseButton';
 import { MessageSquare, Calendar, Mic, User } from 'lucide-react';
 
 const MainApp = () => {
@@ -30,6 +31,9 @@ const MainApp = () => {
           <Route path="/profile" element={<ProfileTab />} />
         </Routes>
       </div>
+
+      {/* Smart Expense FAB */}
+      <SmartExpenseButton />
 
       {/* Bottom Navigation */}
       <nav className="bg-slate-900/95 backdrop-blur-lg border-t border-slate-700 safe-area-bottom" data-testid="bottom-nav">
