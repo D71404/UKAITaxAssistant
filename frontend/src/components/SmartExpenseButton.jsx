@@ -167,7 +167,7 @@ const SmartExpenseButton = ({ isInline = false }) => {
                   onClick={isScanning ? undefined : action.onClick}
                 >
                   <CardContent className="p-4 flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${action.color} flex items-center justify-center flex-shrink-0`}>
+                    <div className={`w-12 h-12 rounded-xl ${action.bgColor} flex items-center justify-center flex-shrink-0`}>
                       {isScanning ? (
                         <Loader2 className="w-6 h-6 text-white animate-spin" />
                       ) : (
