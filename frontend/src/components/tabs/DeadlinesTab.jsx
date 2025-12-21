@@ -129,38 +129,43 @@ const DeadlineCard = ({ icon: Icon, title, description, dueDate, status, referen
       border: 'border-l-4 border-l-red-500',
       badge: 'bg-red-100 text-red-700',
       icon: 'bg-red-100 text-red-600',
-      label: 'Overdue',
+      label: days === null ? 'Overdue' : `${Math.abs(days)} days overdue`,
+      cardBg: 'bg-red-50/50',
     },
     today: {
       border: 'border-l-4 border-l-red-500',
       badge: 'bg-red-100 text-red-700',
       icon: 'bg-red-100 text-red-600',
       label: 'Due Today',
+      cardBg: 'bg-white',
     },
     soon: {
       border: 'border-l-4 border-l-orange-400',
       badge: 'bg-orange-100 text-orange-700',
       icon: 'bg-orange-100 text-orange-600',
       label: `${days} days`,
+      cardBg: 'bg-white',
     },
     ontrack: {
       border: 'border-l-4 border-l-teal-500',
       badge: 'bg-teal-100 text-teal-700',
       icon: 'bg-teal-100 text-teal-600',
       label: `${days} days`,
+      cardBg: 'bg-white',
     },
     unknown: {
       border: 'border-l-4 border-l-gray-300',
       badge: 'bg-gray-100 text-gray-600',
       icon: 'bg-gray-100 text-gray-500',
       label: 'Syncing...',
+      cardBg: 'bg-white',
     },
   };
   
   const style = statusStyles[status] || statusStyles.unknown;
   
   return (
-    <Card className={`border-gray-200 bg-white shadow-sm ${style.border}`}>
+    <Card className={`border-gray-200 shadow-sm ${style.border} ${style.cardBg}`}>
       <CardContent className="p-5">
         <div className="flex items-start gap-4">
           <div className={`w-12 h-12 rounded-xl ${style.icon} flex items-center justify-center flex-shrink-0`}>
