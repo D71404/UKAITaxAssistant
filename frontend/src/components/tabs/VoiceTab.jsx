@@ -102,22 +102,15 @@ const VoiceTab = () => {
 
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      const dynamicVariables = {
-        company_name: profile?.business_name || 'your company',
-        company_number: profile?.company_number || 'not registered',
-        sic_code: profile?.sic_codes?.join(', ') || profile?.primary_sic_code || 'general business',
-        vat_status: profile?.is_vat_registered ? 'VAT Registered' : 'Not VAT Registered',
-        vat_period: profile?.is_vat_registered ? getVatPeriodDescription(profile?.vat_stagger_group) : 'N/A',
-        incorporation_date: profile?.incorporation_date || 'unknown',
-        has_employees: profile?.has_paye ? 'Yes, has PAYE employees' : 'No employees (director only)',
-        accounts_due: profile?.accounts_next_due || 'unknown',
-        confirmation_due: profile?.confirmation_statement_next_due || 'unknown',
-        company_status: profile?.company_status || 'unknown',
-      };
-
+      // Pass user profile data to ElevenLabs session
       await conversation.startSession({ 
         agentId,
-        dynamicVariables,
+        dynamicVariables: {
+          company_name: profile?.business_name || "your company",
+          sic_code: profile?.sic_codes?.[0] || "general business",
+          vat_status: profile?.is_vat_registered ? "Registered" : "Not Registered",
+          incorporation_date: profile?.incorporation_date || "unknown"
+        }
       });
     } catch (error) {
       console.error('Voice error:', error);
