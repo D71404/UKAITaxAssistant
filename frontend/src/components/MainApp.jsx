@@ -54,23 +54,21 @@ const MainApp = () => {
       <SmartExpenseButton isOpen={fabOpen} setIsOpen={setFabOpen} />
 
       {/* macOS-style Dock */}
-      <div className="fixed bottom-4 left-0 right-0 z-30 flex justify-center safe-area-bottom">
-        <Dock iconSize={48}>
-          {dockItems.map((item) => {
-            const IconComponent = item.icon;
-            return (
-              <DockIcon
-                key={item.id}
-                name={item.name}
-                onClick={() => handleDockClick(item)}
-                isActive={currentTab === item.id}
-              >
-                <IconComponent className={`w-5 h-5 ${item.isAction ? 'text-teal-600' : ''}`} />
-              </DockIcon>
-            );
-          })}
-        </Dock>
-      </div>
+      <Dock iconSize={48}>
+        {dockItems.map((item) => {
+          const IconComponent = item.icon;
+          return (
+            <DockIcon
+              key={item.id}
+              name={item.name}
+              onClick={() => handleDockClick(item)}
+              isActive={currentTab === item.id}
+            >
+              <IconComponent className={`w-5 h-5 ${item.isAction ? 'text-teal-600' : ''}`} />
+            </DockIcon>
+          );
+        })}
+      </Dock>
     </div>
   );
 };
