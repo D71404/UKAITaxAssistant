@@ -214,10 +214,35 @@ const DeadlinesTab = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('all'); // 'all', 'upcoming', 'past'
+  const [pastFilings, setPastFilings] = useState([]);
+  const [loadingPast, setLoadingPast] = useState(false);
 
   useEffect(() => {
     loadProfile();
   }, []);
+
+  // Fetch past filings when "Past" filter is selected
+  useEffect(() => {
+    if (filter === 'past' && profile?.company_number && pastFilings.length === 0) {
+      loadPastFilings();
+    }
+  }, [filter, profile]);
+
+  const loadPastFilings = async () => {
+    if (!profile?.company_number) return;
+    
+    setLoadingPast(true);
+    try {
+      const data = await api.getFilingHistory(profile.company_number);
+      if (data?.filings) {
+        setPastFilings(data.filings);
+      }
+    } catch (err) {
+      console.error('Error loading filing history:', err);
+    } finally {
+      setLoadingPast(false);
+    }
+  };
 
   const loadProfile = async () => {
     setLoading(true);
