@@ -242,6 +242,29 @@ const ChatTab = () => {
 
       {/* Input Area */}
       <div className="bg-slate-900/80 backdrop-blur-sm border-t border-slate-700 p-4 safe-area-bottom">
+        {/* Hidden file input */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleFileUpload}
+          className="hidden"
+        />
+
+        {/* Uploaded file indicator */}
+        {uploadedFile && (
+          <div className="flex items-center gap-2 mb-2 px-2">
+            <Paperclip className="w-4 h-4 text-emerald-400" />
+            <span className="text-emerald-400 text-xs truncate">{uploadedFile.name}</span>
+            <button 
+              onClick={() => setUploadedFile(null)}
+              className="text-slate-500 hover:text-slate-300 text-xs"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         <form onSubmit={handleSendMessage} className="flex items-center gap-2">
           {/* Voice Button */}
           <Button
@@ -263,6 +286,17 @@ const ChatTab = () => {
             ) : (
               <Mic className="w-5 h-5" />
             )}
+          </Button>
+
+          {/* Paperclip Upload Button */}
+          <Button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            size="icon"
+            className="rounded-full h-12 w-12 flex-shrink-0 bg-slate-700 hover:bg-slate-600"
+            data-testid="upload-button"
+          >
+            <Paperclip className="w-5 h-5" />
           </Button>
 
           {/* Text Input */}
