@@ -395,7 +395,7 @@ const DeadlinesTab = () => {
             
             <div className="mt-6 p-4 bg-teal-50 rounded-xl border border-teal-200">
               <p className="text-teal-700 text-sm">
-                <strong>No deadline data found.</strong> Complete onboarding to sync your company's filing dates from Companies House.
+                <strong>No deadline data found.</strong> Complete onboarding to sync your company filing dates from Companies House.
               </p>
             </div>
           </div>
