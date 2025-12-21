@@ -87,7 +87,7 @@ export function Dock({
 }) {
   const dockRef = useRef(null)
 
-  const handleIconHover = (e) => {
+  const handleIconHover = React.useCallback((e) => {
     if (!dockRef.current) return
     const mousePos = e.clientX
     const iconPosLeft = e.currentTarget.getBoundingClientRect().left
@@ -109,7 +109,18 @@ export function Dock({
       "--dock-offset-right",
       `${offsetPixels}px`
     )
-  }
+  }, [maxAdditionalSize])
+
+  const childrenWithProps = React.useMemo(() => {
+    return React.Children.map(children, (child) =>
+      React.isValidElement(child)
+        ? React.cloneElement(child, {
+            handleIconHover,
+            iconSize,
+          })
+        : child
+    )
+  }, [children, handleIconHover, iconSize])
 
   return (
     <nav ref={dockRef} role="navigation" aria-label="Main Dock" className="flex justify-center">
@@ -119,14 +130,7 @@ export function Dock({
           className
         )}
       >
-        {React.Children.map(children, (child) =>
-          React.isValidElement(child)
-            ? React.cloneElement(child, {
-                handleIconHover,
-                iconSize,
-              })
-            : child
-        )}
+        {childrenWithProps}
       </ul>
     </nav>
   )
