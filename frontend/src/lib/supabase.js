@@ -137,7 +137,7 @@ export const api = {
   async getFilingHistory(companyNumber) {
     if (!supabase) throw new Error('Supabase not configured');
     const { data, error } = await supabase.functions.invoke('search-companies', {
-      body: { company_number: companyNumber, get_filing_history: true },
+      body: { action: 'filing_history', company_number: companyNumber },
     });
     if (error) throw error;
     return data;
