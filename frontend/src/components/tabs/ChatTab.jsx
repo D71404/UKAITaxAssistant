@@ -154,9 +154,9 @@ const ChatTab = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white" data-testid="chat-tab">
+    <div className="flex flex-col h-full bg-gradient-to-b from-gray-900 via-gray-900 to-gray-950" data-testid="chat-tab">
       {/* Header - Teal Gradient */}
-      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 pb-8 rounded-b-3xl shadow-lg">
+      <div className="bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 p-6 pb-8 rounded-b-3xl shadow-lg">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
@@ -171,14 +171,14 @@ const ChatTab = () => {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center px-6">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-teal-100 to-teal-200 flex items-center justify-center mb-6">
-              <MessageSquare className="w-10 h-10 text-teal-600" />
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-teal-500/20 to-teal-600/20 flex items-center justify-center mb-6 border border-teal-500/30">
+              <MessageSquare className="w-10 h-10 text-teal-400" />
             </div>
-            <h2 className="text-xl font-semibold text-gray-800 mb-2">How can I help?</h2>
-            <p className="text-gray-500 mb-6">Ask me anything about UK taxes, HMRC rules, or deadlines.</p>
+            <h2 className="text-xl font-semibold text-gray-100 mb-2">How can I help?</h2>
+            <p className="text-gray-400 mb-6">Ask me anything about UK taxes, HMRC rules, or deadlines.</p>
             
             {/* Quick Actions */}
             <div className="space-y-2 w-full max-w-xs">
@@ -190,7 +190,7 @@ const ChatTab = () => {
                 <Button
                   key={q}
                   variant="outline"
-                  className="w-full justify-start text-left border-gray-200 text-gray-700 hover:bg-teal-50 hover:border-teal-300 rounded-xl"
+                  className="w-full justify-start text-left border-gray-700 text-gray-300 hover:bg-teal-500/10 hover:border-teal-500/50 hover:text-teal-400 rounded-xl bg-gray-800/50"
                   onClick={() => setInputText(q)}
                 >
                   {q}
@@ -207,8 +207,8 @@ const ChatTab = () => {
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${
                   msg.role === 'user'
-                    ? 'bg-[#1e6fb8] text-white rounded-br-md'
-                    : 'bg-white text-gray-800 rounded-bl-md border border-gray-100'
+                    ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white rounded-br-md'
+                    : 'bg-gray-800/80 text-gray-100 rounded-bl-md border border-gray-700/50'
                 }`}
               >
                 <p className="text-sm leading-relaxed">{msg.content}</p>
@@ -219,10 +219,10 @@ const ChatTab = () => {
 
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-white rounded-2xl rounded-bl-md px-4 py-3 shadow-sm border border-gray-100">
+            <div className="bg-gray-800/80 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm border border-gray-700/50">
               <div className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-teal-500" />
-                <span className="text-gray-500 text-sm">Thinking...</span>
+                <Loader2 className="w-4 h-4 animate-spin text-teal-400" />
+                <span className="text-gray-400 text-sm">Thinking...</span>
               </div>
             </div>
           </div>
@@ -231,94 +231,40 @@ const ChatTab = () => {
 
       {/* Voice Status */}
       {isConnected && (
-        <div className="px-4 py-2 bg-teal-50 border-t border-teal-100">
+        <div className="px-4 py-2 bg-teal-500/10 border-t border-teal-500/20">
           <div className="flex items-center justify-center gap-2">
-            <Volume2 className={`w-4 h-4 text-teal-600 ${isSpeaking ? 'animate-bounce' : ''}`} />
-            <span className="text-teal-600 text-sm font-medium">Listening... Speak now</span>
+            <Volume2 className={`w-4 h-4 text-teal-400 ${isSpeaking ? 'animate-bounce' : ''}`} />
+            <span className="text-teal-400 text-sm font-medium">Listening... Speak now</span>
           </div>
         </div>
       )}
 
-      {/* Input Area */}
-      <div className="bg-white border-t border-gray-100 p-4 safe-area-bottom">
-        {/* Hidden file input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleFileUpload}
-          className="hidden"
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileUpload}
+        className="hidden"
+      />
+
+      {/* Ruixen Style Input Area */}
+      <div className="bg-gray-900/80 border-t border-gray-800 safe-area-bottom">
+        <RuixenPromptBox
+          value={inputText}
+          onChange={setInputText}
+          onSend={handleSendMessage}
+          isLoading={isLoading}
+          disabled={isConnected}
+          placeholder="Ask about UK taxes, deadlines, expenses..."
+          onVoiceToggle={toggleVoice}
+          isVoiceConnected={isConnected}
+          isVoiceConnecting={isConnecting}
+          onFileUpload={handleFileUpload}
+          uploadedFile={uploadedFile}
+          onClearFile={() => setUploadedFile(null)}
+          fileInputRef={fileInputRef}
         />
-
-        {/* Uploaded file indicator */}
-        {uploadedFile && (
-          <div className="flex items-center gap-2 mb-2 px-2">
-            <Paperclip className="w-4 h-4 text-teal-500" />
-            <span className="text-teal-600 text-xs truncate">{uploadedFile.name}</span>
-            <button 
-              onClick={() => setUploadedFile(null)}
-              className="text-gray-400 hover:text-gray-600 text-xs"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-          {/* Voice Button */}
-          <Button
-            type="button"
-            onClick={toggleVoice}
-            disabled={isConnecting}
-            size="icon"
-            className={`rounded-full h-12 w-12 flex-shrink-0 ${
-              isConnected
-                ? 'bg-red-500 hover:bg-red-600 animate-pulse'
-                : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
-            }`}
-            data-testid="voice-button"
-          >
-            {isConnecting ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : isConnected ? (
-              <PhoneOff className="w-5 h-5 text-white" />
-            ) : (
-              <Mic className="w-5 h-5" />
-            )}
-          </Button>
-
-          {/* Paperclip Upload Button */}
-          <Button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            size="icon"
-            className="rounded-full h-12 w-12 flex-shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-600"
-            data-testid="upload-button"
-          >
-            <Paperclip className="w-5 h-5" />
-          </Button>
-
-          {/* Text Input */}
-          <div className="flex-1 relative">
-            <Input
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder="Type a message..."
-              className="bg-gray-100 border-gray-200 text-gray-800 rounded-full pr-12 py-6 focus:border-teal-300 focus:ring-teal-200"
-              disabled={isLoading || isConnected}
-              data-testid="chat-input"
-            />
-            <Button
-              type="submit"
-              size="icon"
-              disabled={!inputText.trim() || isLoading || isConnected}
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-[#1e6fb8] hover:bg-[#1a5fa0]"
-              data-testid="send-button"
-            >
-              <Send className="w-4 h-4 text-white" />
-            </Button>
-          </div>
-        </form>
       </div>
     </div>
   );
