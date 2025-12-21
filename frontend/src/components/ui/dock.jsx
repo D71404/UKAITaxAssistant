@@ -37,7 +37,7 @@ export function DockIcon({
           "border border-gray-200 bg-gradient-to-t from-neutral-100 to-white",
           "shadow-[rgba(0,_0,_0,_0.05)_0px_1px_0px_inset]",
           "after:absolute after:inset-0 after:rounded-[inherit] after:shadow-md after:shadow-zinc-800/10",
-          isActive && "ring-2 ring-teal-500 ring-offset-1"
+          isActive && "ring-2 ring-[#00723f] ring-offset-1"
         )}
       >
         <span className={cn(
@@ -58,7 +58,7 @@ export function DockIcon({
         ) : (
           <div className={cn(
             "h-full w-full rounded-[inherit] flex items-center justify-center",
-            isActive ? "text-teal-600" : "text-[#0f0f10]"
+            isActive ? "text-[#00723f]" : "text-[#0f0f10]"
           )}>
             {children}
           </div>

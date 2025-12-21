@@ -43,7 +43,7 @@ export default function RuixenPromptBox({
         {uploadedFile && (
           <div className="flex items-center gap-2 px-2">
             <Paperclip className="w-4 h-4 text-teal-500" />
-            <span className="text-teal-600 text-xs truncate">{uploadedFile.name}</span>
+            <span className="text-[#00723f] text-xs truncate">{uploadedFile.name}</span>
             <button
               onClick={onClearFile}
               className="text-gray-400 hover:text-gray-600 text-xs"
@@ -94,7 +94,7 @@ export default function RuixenPromptBox({
                   "rounded-full h-9 w-9",
                   isVoiceConnected
                     ? "bg-red-100 hover:bg-red-200 text-red-500 animate-pulse"
-                    : "hover:bg-gray-200 text-gray-500 hover:text-teal-600"
+                    : "hover:bg-gray-200 text-gray-500 hover:text-[#00723f]"
                 )}
                 data-testid="voice-button"
               >
@@ -113,7 +113,7 @@ export default function RuixenPromptBox({
                 onClick={() => fileInputRef?.current?.click()}
                 size="icon"
                 variant="ghost"
-                className="rounded-full h-9 w-9 hover:bg-gray-200 text-gray-500 hover:text-teal-600"
+                className="rounded-full h-9 w-9 hover:bg-gray-200 text-gray-500 hover:text-[#00723f]"
                 data-testid="upload-button"
               >
                 <Paperclip className="w-4 h-4" />
@@ -126,7 +126,7 @@ export default function RuixenPromptBox({
               className={cn(
                 "p-2.5 rounded-full transition-all duration-200",
                 canSend && !isLoading && !disabled
-                  ? "bg-gradient-to-r from-teal-500 to-emerald-400 text-white hover:from-teal-600 hover:to-emerald-500 shadow-lg shadow-teal-500/25"
+                  ? "bg-gradient-to-r from-[#00723f] to-[#00562f] text-white hover:from-[#005c32] hover:to-[#004d2a] shadow-lg shadow-[#00723f]/25"
                   : "bg-gray-200 text-gray-400 cursor-not-allowed"
               )}
               disabled={(!canSend || isLoading || disabled)}
