@@ -31,13 +31,19 @@ const MainApp = () => {
       <button
         key={tab.id}
         onClick={() => navigate(tab.path)}
-        className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${
-          isActive ? 'text-emerald-400' : 'text-slate-500 hover:text-slate-300'
-        }`}
+        className="flex flex-col items-center justify-center flex-1 py-2 transition-all"
         data-testid={`tab-${tab.id}`}
       >
-        <Icon className={`w-6 h-6 ${isActive ? 'scale-110' : ''} transition-transform`} />
-        <span className={`text-xs mt-1 ${isActive ? 'font-medium' : ''}`}>
+        <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
+          isActive 
+            ? 'bg-[#1e6fb8] shadow-lg shadow-[#1e6fb8]/30' 
+            : 'bg-slate-100 hover:bg-slate-200'
+        }`}>
+          <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-600'}`} />
+        </div>
+        <span className={`text-xs mt-1.5 font-medium ${
+          isActive ? 'text-[#1e6fb8]' : 'text-slate-500'
+        }`}>
           {tab.label}
         </span>
       </button>
@@ -56,15 +62,16 @@ const MainApp = () => {
         </Routes>
       </div>
 
-      {/* Bottom Navigation with Center FAB */}
-      <nav className="bg-slate-900/95 backdrop-blur-lg border-t border-slate-700 safe-area-bottom relative" data-testid="bottom-nav">
-        <div className="flex items-center h-16 max-w-md mx-auto">
+      {/* Bottom Navigation - Apple Maps Style */}
+      <nav className="bg-white/95 backdrop-blur-xl rounded-t-3xl shadow-2xl shadow-black/20 safe-area-bottom" data-testid="bottom-nav">
+        <div className="flex items-end justify-around h-24 max-w-lg mx-auto px-2 pb-2">
           {/* Left Tabs */}
           {leftTabs.map(renderTab)}
           
-          {/* Center FAB Spacer */}
-          <div className="flex-1 flex items-center justify-center relative">
+          {/* Center FAB */}
+          <div className="flex flex-col items-center justify-center flex-1 py-2">
             <SmartExpenseButton isInline={true} />
+            <span className="text-xs mt-1.5 font-medium text-[#066c3a]">Add</span>
           </div>
           
           {/* Right Tabs */}
