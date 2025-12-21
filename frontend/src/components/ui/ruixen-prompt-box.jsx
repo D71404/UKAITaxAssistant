@@ -1,30 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAutoResizeTextarea } from "@/hooks/use-auto-resize-textarea";
-import { Sparkles, BadgeCheck, SendHorizontal, Mic, Paperclip, Loader2, PhoneOff } from "lucide-react";
+import { SendHorizontal, Mic, Paperclip, Loader2, PhoneOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const TRANSFORM_OPTIONS = [
-  {
-    label: "Summarize",
-    icon: Sparkles,
-    color: "text-yellow-500",
-    bg: "bg-yellow-100",
-  },
-  {
-    label: "Correct Grammar",
-    icon: BadgeCheck,
-    color: "text-green-600",
-    bg: "bg-green-100",
-  },
-  {
-    label: "Compress",
-    icon: SendHorizontal,
-    color: "text-indigo-500",
-    bg: "bg-indigo-100",
-  },
-];
 
 export default function RuixenPromptBox({
   value,
