@@ -55,20 +55,6 @@ export default function RuixenPromptBox({
 
         {/* Main Input Box */}
         <div className="relative rounded-xl bg-gray-100 border border-gray-200 p-4 shadow-sm">
-          {currentOption && (
-            <div
-              className={cn(
-                "absolute -top-3 left-4 px-2 py-0.5 text-xs font-medium rounded-md",
-                currentOption.bg,
-                currentOption.color,
-                "shadow-sm"
-              )}
-            >
-              <currentOption.icon className="inline-block w-3.5 h-3.5 mr-1" />
-              {currentOption.label}
-            </div>
-          )}
-
           <Textarea
             ref={textareaRef}
             placeholder={placeholder}
