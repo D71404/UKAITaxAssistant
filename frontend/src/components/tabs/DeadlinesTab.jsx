@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '@/lib/supabase';
+import { supabase, api } from '@/lib/supabase';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Loader2,
   FileText,
+  Building2,
 } from 'lucide-react';
 
 const DeadlinesTab = () => {
@@ -22,8 +23,53 @@ const DeadlinesTab = () => {
 
   const loadDeadlines = async () => {
     try {
-      const data = await api.getDeadlines();
-      setDeadlines(data);
+      // Fetch general HMRC deadlines
+      const generalDeadlines = await api.getDeadlines();
+      
+      // Fetch user's profile for company-specific deadlines
+      const { data: { user } } = await supabase.auth.getUser();
+      let companyDeadlines = [];
+      
+      if (user) {
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('business_name, accounts_next_due, confirmation_statement_next_due')
+          .eq('user_id', user.id)
+          .single();
+        
+        if (profile && !error) {
+          // Add company-specific deadlines from profile
+          if (profile.accounts_next_due) {
+            companyDeadlines.push({
+              id: 'company-accounts',
+              title: 'Annual Accounts Filing',
+              due_date: profile.accounts_next_due,
+              description: `File annual accounts for ${profile.business_name || 'your company'} with Companies House`,
+              profile_type: 'business',
+              hmrc_reference: 'Companies House',
+              isCompanySpecific: true,
+            });
+          }
+          
+          if (profile.confirmation_statement_next_due) {
+            companyDeadlines.push({
+              id: 'company-confirmation',
+              title: 'Confirmation Statement',
+              due_date: profile.confirmation_statement_next_due,
+              description: `Submit confirmation statement for ${profile.business_name || 'your company'} to Companies House`,
+              profile_type: 'business',
+              hmrc_reference: 'Companies House',
+              isCompanySpecific: true,
+            });
+          }
+        }
+      }
+      
+      // Combine and sort all deadlines by date
+      const allDeadlines = [...companyDeadlines, ...(generalDeadlines || [])];
+      allDeadlines.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+      
+      setDeadlines(allDeadlines);
     } catch (err) {
       console.error('Error loading deadlines:', err);
     } finally {
