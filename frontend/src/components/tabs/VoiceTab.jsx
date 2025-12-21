@@ -183,11 +183,11 @@ const VoiceTab = () => {
             </>
           ) : (
             <>
-              <div className="w-32 h-32 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-6 border-2 border-slate-700">
-                <PoundSterling className="w-16 h-16 text-slate-500" />
+              <div className="w-32 h-32 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-6 border-2 border-gray-200">
+                <PoundSterling className="w-16 h-16 text-teal-500" />
               </div>
-              <h2 className="text-xl font-semibold text-white mb-2">Voice Assistant</h2>
-              <p className="text-slate-400 mb-4">
+              <h2 className="text-xl font-semibold text-gray-800 mb-2">Voice Assistant</h2>
+              <p className="text-gray-500 mb-4">
                 Get instant answers about UK taxes, HMRC rules, and deadlines
               </p>
             </>
@@ -196,12 +196,12 @@ const VoiceTab = () => {
 
         {/* Error Message */}
         {microphoneError && (
-          <Card className="bg-red-500/10 border-red-500/30 mb-6 max-w-sm">
+          <Card className="bg-red-50 border-red-200 mb-6 max-w-sm">
             <CardContent className="p-4 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-red-400 text-sm font-medium">Microphone Error</p>
-                <p className="text-red-300/80 text-xs mt-1">{microphoneError}</p>
+                <p className="text-red-600 text-sm font-medium">Microphone Error</p>
+                <p className="text-red-500 text-xs mt-1">{microphoneError}</p>
               </div>
             </CardContent>
           </Card>
@@ -209,12 +209,12 @@ const VoiceTab = () => {
 
         {/* Profile Context Badge */}
         {!isConnected && !profileLoading && profile && (
-          <Card className="bg-emerald-500/10 border-emerald-500/30 mb-6 max-w-sm">
+          <Card className="bg-teal-50 border-teal-200 mb-6 max-w-sm">
             <CardContent className="p-3 flex items-center gap-3">
-              <Building2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+              <Building2 className="w-5 h-5 text-teal-600 flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="text-emerald-400 text-xs font-medium">Personalized for</p>
-                <p className="text-white text-sm truncate">{profile.business_name}</p>
+                <p className="text-teal-600 text-xs font-medium">Personalized for</p>
+                <p className="text-gray-800 text-sm truncate">{profile.business_name}</p>
               </div>
             </CardContent>
           </Card>
@@ -225,7 +225,7 @@ const VoiceTab = () => {
           onClick={isConnected ? endVoiceSession : startVoiceSession}
           disabled={isConnecting}
           size="lg"
-          className={`rounded-full h-20 w-20 ${
+          className={`rounded-full h-20 w-20 shadow-lg ${
             isConnected
               ? 'bg-red-500 hover:bg-red-600'
               : 'bg-gradient-to-br from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600'
