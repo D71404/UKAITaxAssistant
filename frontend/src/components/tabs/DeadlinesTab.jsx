@@ -206,6 +206,7 @@ const DeadlinesTab = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [filter, setFilter] = useState('all'); // 'all', 'upcoming', 'past'
 
   useEffect(() => {
     loadProfile();
