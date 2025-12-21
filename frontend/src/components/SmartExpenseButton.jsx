@@ -183,19 +183,6 @@ const SmartExpenseButton = ({ isOpen = false, setIsOpen }) => {
           </div>
         </div>
       </div>
-
-      {/* FAB Button - Integrated in center of nav bar */}
-      <Button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`${isInline ? 'relative' : 'fixed bottom-20 left-1/2 -translate-x-1/2 z-30'} w-12 h-12 rounded-full shadow-lg transition-all duration-300 ${
-          isOpen 
-            ? 'bg-slate-400 hover:bg-slate-500 rotate-45' 
-            : 'bg-[#066c3a] hover:bg-[#055a30] shadow-[#066c3a]/30'
-        }`}
-        data-testid="smart-expense-fab"
-      >
-        <Plus className="w-6 h-6 text-white transition-transform duration-300" />
-      </Button>
     </>
   );
 };
