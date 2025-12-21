@@ -1,277 +1,425 @@
 import React, { useState, useEffect } from 'react';
-import { supabase, api } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
   Calendar,
-  Clock,
-  AlertCircle,
-  CheckCircle2,
-  Loader2,
   FileText,
   Building2,
+  Receipt,
+  AlertTriangle,
+  Clock,
+  CheckCircle,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
 
+// Helper: Calculate next VAT deadline based on stagger group
+function getNextVatDeadline(staggerGroup) {
+  if (!staggerGroup) return null;
+  
+  const today = new Date();
+  const currentMonth = today.getMonth(); // 0-indexed
+  const currentYear = today.getFullYear();
+  
+  // VAT Stagger Groups define quarter end months:
+  // Group 1 (March stagger): Mar, Jun, Sep, Dec -> Deadlines: May 7, Aug 7, Nov 7, Feb 7
+  // Group 2 (April stagger): Apr, Jul, Oct, Jan -> Deadlines: Jun 7, Sep 7, Dec 7, Mar 7
+  // Group 3 (May stagger): May, Aug, Nov, Feb -> Deadlines: Jul 7, Oct 7, Jan 7, Apr 7
+  
+  let quarterEndMonths = [];
+  let deadlineOffsetMonths = 1; // Deadline is 1 month + 7 days after quarter end
+  
+  const staggerLower = staggerGroup.toLowerCase();
+  
+  if (staggerLower.includes('march') || staggerLower.includes('group1') || staggerLower === '1') {
+    quarterEndMonths = [2, 5, 8, 11]; // Mar, Jun, Sep, Dec (0-indexed)
+  } else if (staggerLower.includes('april') || staggerLower.includes('group2') || staggerLower === '2') {
+    quarterEndMonths = [3, 6, 9, 0]; // Apr, Jul, Oct, Jan
+  } else if (staggerLower.includes('may') || staggerLower.includes('group3') || staggerLower === '3') {
+    quarterEndMonths = [4, 7, 10, 1]; // May, Aug, Nov, Feb
+  } else {
+    // Default to March stagger if unknown
+    quarterEndMonths = [2, 5, 8, 11];
+  }
+  
+  // Find the next quarter end
+  let nextQuarterEnd = null;
+  let deadlineYear = currentYear;
+  
+  for (const month of quarterEndMonths) {
+    const quarterEnd = new Date(currentYear, month + 1, 0); // Last day of quarter end month
+    if (quarterEnd >= today) {
+      nextQuarterEnd = quarterEnd;
+      break;
+    }
+  }
+  
+  // If no quarter end found this year, use first quarter of next year
+  if (!nextQuarterEnd) {
+    const firstQuarterMonth = quarterEndMonths[0];
+    nextQuarterEnd = new Date(currentYear + 1, firstQuarterMonth + 1, 0);
+    deadlineYear = currentYear + 1;
+  }
+  
+  // Calculate deadline: 1 month + 7 days after quarter end
+  const deadlineMonth = nextQuarterEnd.getMonth() + 1;
+  const deadlineDate = new Date(
+    deadlineMonth > 11 ? deadlineYear + 1 : deadlineYear,
+    deadlineMonth % 12,
+    7
+  );
+  
+  return deadlineDate;
+}
+
+// Helper: Get days until a date
+function getDaysUntil(date) {
+  if (!date) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(date);
+  target.setHours(0, 0, 0, 0);
+  const diffTime = target.getTime() - today.getTime();
+  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+}
+
+// Helper: Get status based on days until deadline
+function getDeadlineStatus(days) {
+  if (days === null) return 'unknown';
+  if (days < 0) return 'overdue';
+  if (days === 0) return 'today';
+  if (days <= 30) return 'soon';
+  return 'ontrack';
+}
+
+// Helper: Format date nicely
+function formatDate(dateInput) {
+  if (!dateInput) return null;
+  const date = new Date(dateInput);
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+// Skeleton loader component
+const SkeletonCard = () => (
+  <Card className="border-gray-200 bg-white animate-pulse">
+    <CardContent className="p-5">
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-xl bg-gray-200" />
+        <div className="flex-1 space-y-3">
+          <div className="h-4 bg-gray-200 rounded w-3/4" />
+          <div className="h-3 bg-gray-200 rounded w-1/2" />
+          <div className="h-3 bg-gray-200 rounded w-2/3" />
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+// Deadline card component
+const DeadlineCard = ({ icon: Icon, title, description, dueDate, status, reference }) => {
+  const days = getDaysUntil(dueDate);
+  
+  // Traffic light colors
+  const statusStyles = {
+    overdue: {
+      border: 'border-l-4 border-l-red-500',
+      badge: 'bg-red-100 text-red-700',
+      icon: 'bg-red-100 text-red-600',
+      label: 'Overdue',
+    },
+    today: {
+      border: 'border-l-4 border-l-red-500',
+      badge: 'bg-red-100 text-red-700',
+      icon: 'bg-red-100 text-red-600',
+      label: 'Due Today',
+    },
+    soon: {
+      border: 'border-l-4 border-l-orange-400',
+      badge: 'bg-orange-100 text-orange-700',
+      icon: 'bg-orange-100 text-orange-600',
+      label: `${days} days`,
+    },
+    ontrack: {
+      border: 'border-l-4 border-l-teal-500',
+      badge: 'bg-teal-100 text-teal-700',
+      icon: 'bg-teal-100 text-teal-600',
+      label: `${days} days`,
+    },
+    unknown: {
+      border: 'border-l-4 border-l-gray-300',
+      badge: 'bg-gray-100 text-gray-600',
+      icon: 'bg-gray-100 text-gray-500',
+      label: 'Syncing...',
+    },
+  };
+  
+  const style = statusStyles[status] || statusStyles.unknown;
+  
+  return (
+    <Card className={`border-gray-200 bg-white shadow-sm ${style.border}`}>
+      <CardContent className="p-5">
+        <div className="flex items-start gap-4">
+          <div className={`w-12 h-12 rounded-xl ${style.icon} flex items-center justify-center flex-shrink-0`}>
+            <Icon className="w-6 h-6" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-gray-900 font-semibold text-base">{title}</h3>
+                <p className="text-gray-500 text-sm mt-0.5">{description}</p>
+              </div>
+              <span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${style.badge}`}>
+                {status === 'overdue' && <AlertTriangle className="w-3 h-3 inline mr-1" />}
+                {status === 'today' && <AlertTriangle className="w-3 h-3 inline mr-1" />}
+                {status === 'soon' && <Clock className="w-3 h-3 inline mr-1" />}
+                {status === 'ontrack' && <CheckCircle className="w-3 h-3 inline mr-1" />}
+                {style.label}
+              </span>
+            </div>
+            
+            {dueDate && (
+              <div className="mt-3 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-gray-400" />
+                <span className="text-gray-700 text-sm font-medium">{formatDate(dueDate)}</span>
+              </div>
+            )}
+            
+            {reference && (
+              <div className="mt-2">
+                <span className="inline-block px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-500">
+                  {reference}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const DeadlinesTab = () => {
-  const [deadlines, setDeadlines] = useState([]);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // 'all', 'upcoming', 'past'
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    loadDeadlines();
+    loadProfile();
   }, []);
 
-  const loadDeadlines = async () => {
+  const loadProfile = async () => {
+    setLoading(true);
+    setError(null);
+    
     try {
-      // Fetch general HMRC deadlines
-      let generalDeadlines = [];
-      try {
-        generalDeadlines = await api.getDeadlines();
-      } catch (err) {
-        console.log('Could not fetch deadlines from database, using defaults');
-      }
-      
-      // If no deadlines from database, use default UK tax deadlines
-      if (!generalDeadlines || generalDeadlines.length === 0) {
-        const today = new Date();
-        const currentYear = today.getFullYear();
-        const nextYear = currentYear + 1;
-        
-        generalDeadlines = [
-          {
-            id: 'sa-online',
-            title: 'Self Assessment Tax Return (Online)',
-            due_date: `${nextYear}-01-31`,
-            profile_type: 'personal',
-            description: `Deadline for submitting your online Self Assessment tax return and paying any tax owed for the ${currentYear - 1}-${String(currentYear).slice(-2)} tax year.`,
-            hmrc_reference: 'SA100',
-          },
-          {
-            id: 'vat-q1',
-            title: 'VAT Return Q1',
-            due_date: `${nextYear}-05-07`,
-            profile_type: 'business',
-            description: `Quarterly VAT return deadline. Submit and pay VAT for January-March ${nextYear} quarter.`,
-            hmrc_reference: 'VAT100',
-          },
-          {
-            id: 'corp-tax',
-            title: 'Corporation Tax Payment',
-            due_date: `${nextYear}-04-01`,
-            profile_type: 'business',
-            description: 'Corporation Tax payment deadline. Payment due 9 months and 1 day after accounting period ends.',
-            hmrc_reference: 'CT600',
-          },
-          {
-            id: 'paye-monthly',
-            title: 'PAYE Monthly Payment',
-            due_date: `${nextYear}-01-22`,
-            profile_type: 'business',
-            description: `Monthly PAYE payment deadline if paying electronically. Pay PAYE tax and National Insurance for December ${currentYear}.`,
-            hmrc_reference: 'PAYE',
-          },
-          {
-            id: 'sa-payment',
-            title: 'Payment on Account (1st)',
-            due_date: `${nextYear}-01-31`,
-            profile_type: 'personal',
-            description: `First payment on account for the ${currentYear}-${String(nextYear).slice(-2)} tax year.`,
-            hmrc_reference: 'SA100',
-          },
-          {
-            id: 'sa-payment-2',
-            title: 'Payment on Account (2nd)',
-            due_date: `${nextYear}-07-31`,
-            profile_type: 'personal',
-            description: `Second payment on account for the ${currentYear}-${String(nextYear).slice(-2)} tax year.`,
-            hmrc_reference: 'SA100',
-          },
-        ];
-      }
-      
-      // Fetch user's profile for company-specific deadlines
       const { data: { user } } = await supabase.auth.getUser();
-      let companyDeadlines = [];
       
-      if (user) {
-        const { data: profile, error } = await supabase
-          .from('profiles')
-          .select('business_name, accounts_next_due, confirmation_statement_next_due')
-          .eq('user_id', user.id)
-          .single();
-        
-        if (profile && !error) {
-          // Add company-specific deadlines from profile
-          if (profile.accounts_next_due) {
-            companyDeadlines.push({
-              id: 'company-accounts',
-              title: 'Annual Accounts Filing',
-              due_date: profile.accounts_next_due,
-              description: `File annual accounts for ${profile.business_name || 'your company'} with Companies House`,
-              profile_type: 'business',
-              hmrc_reference: 'Companies House',
-              isCompanySpecific: true,
-            });
-          }
-          
-          if (profile.confirmation_statement_next_due) {
-            companyDeadlines.push({
-              id: 'company-confirmation',
-              title: 'Confirmation Statement',
-              due_date: profile.confirmation_statement_next_due,
-              description: `Submit confirmation statement for ${profile.business_name || 'your company'} to Companies House`,
-              profile_type: 'business',
-              hmrc_reference: 'Companies House',
-              isCompanySpecific: true,
-            });
-          }
-        }
+      if (!user) {
+        setError('Please sign in to view your deadlines');
+        setLoading(false);
+        return;
       }
       
-      // Combine and sort all deadlines by date
-      const allDeadlines = [...companyDeadlines, ...(generalDeadlines || [])];
-      allDeadlines.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+      const { data, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
       
-      setDeadlines(allDeadlines);
+      if (profileError) {
+        console.error('Profile fetch error:', profileError);
+        setError('Could not load profile data');
+      } else {
+        setProfile(data);
+      }
     } catch (err) {
-      console.error('Error loading deadlines:', err);
+      console.error('Error loading profile:', err);
+      setError('Something went wrong');
     } finally {
       setLoading(false);
     }
   };
 
-  const getDaysUntil = (dateStr) => {
-    const today = new Date();
-    const deadline = new Date(dateStr);
-    const diffTime = deadline.getTime() - today.getTime();
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  // Build deadline cards from profile data
+  const buildDeadlineCards = () => {
+    if (!profile) return [];
+    
+    const cards = [];
+    
+    // 1. Annual Accounts - from accounts_next_due
+    if (profile.accounts_next_due) {
+      const days = getDaysUntil(profile.accounts_next_due);
+      cards.push({
+        id: 'annual-accounts',
+        icon: FileText,
+        title: 'Annual Accounts',
+        description: `File with Companies House for ${profile.business_name || 'your company'}`,
+        dueDate: profile.accounts_next_due,
+        status: getDeadlineStatus(days),
+        reference: 'Companies House',
+      });
+    }
+    
+    // 2. Confirmation Statement - from confirmation_statement_next_due
+    if (profile.confirmation_statement_next_due) {
+      const days = getDaysUntil(profile.confirmation_statement_next_due);
+      cards.push({
+        id: 'confirmation-statement',
+        icon: Building2,
+        title: 'Confirmation Statement',
+        description: 'Annual company information check',
+        dueDate: profile.confirmation_statement_next_due,
+        status: getDeadlineStatus(days),
+        reference: 'Companies House',
+      });
+    }
+    
+    // 3. VAT Return - only if is_vat_registered is true
+    if (profile.is_vat_registered && profile.vat_stagger_group) {
+      const vatDeadline = getNextVatDeadline(profile.vat_stagger_group);
+      const days = getDaysUntil(vatDeadline);
+      cards.push({
+        id: 'vat-return',
+        icon: Receipt,
+        title: 'VAT Return',
+        description: `Quarterly return (${profile.vat_stagger_group} stagger)`,
+        dueDate: vatDeadline,
+        status: getDeadlineStatus(days),
+        reference: 'HMRC VAT',
+      });
+    }
+    
+    // Sort by due date (earliest first)
+    cards.sort((a, b) => {
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+      return new Date(a.dueDate) - new Date(b.dueDate);
+    });
+    
+    return cards;
   };
 
-  const getStatusColor = (days) => {
-    if (days < 0) return 'text-slate-500 bg-slate-500/20';
-    if (days < 14) return 'text-red-400 bg-red-500/20';
-    if (days < 30) return 'text-amber-400 bg-amber-500/20';
-    return 'text-emerald-400 bg-emerald-500/20';
-  };
-
-  const filteredDeadlines = deadlines.filter((d) => {
-    const days = getDaysUntil(d.due_date);
-    if (filter === 'upcoming') return days >= 0;
-    if (filter === 'past') return days < 0;
-    return true;
-  });
+  const deadlineCards = buildDeadlineCards();
+  
+  // Count by status for summary
+  const statusCounts = deadlineCards.reduce((acc, card) => {
+    acc[card.status] = (acc[card.status] || 0) + 1;
+    return acc;
+  }, {});
 
   return (
     <div className="flex flex-col h-full bg-white" data-testid="deadlines-tab">
       {/* Header - Teal Gradient */}
-      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 pb-8 rounded-b-3xl shadow-lg">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-            <Calendar className="w-7 h-7 text-white" />
+      <div className="bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 p-6 pb-8 rounded-b-3xl shadow-lg">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <Calendar className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Smart Dashboard</h1>
+              <p className="text-sm text-white/80">Your upcoming deadlines</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-white">Tax Deadlines</h1>
-            <p className="text-sm text-white/80">Stay on track with HMRC</p>
-          </div>
+          <button
+            onClick={loadProfile}
+            disabled={loading}
+            className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+          >
+            <RefreshCw className={`w-5 h-5 text-white ${loading ? 'animate-spin' : ''}`} />
+          </button>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="flex gap-2">
-          {[
-            { id: 'all', label: 'All' },
-            { id: 'upcoming', label: 'Upcoming' },
-            { id: 'past', label: 'Past' },
-          ].map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setFilter(f.id)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                filter === f.id
-                  ? 'bg-white text-teal-600'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {/* Status Summary Pills */}
+        {!loading && deadlineCards.length > 0 && (
+          <div className="flex gap-2 flex-wrap">
+            {(statusCounts.overdue > 0 || statusCounts.today > 0) && (
+              <span className="px-3 py-1 rounded-full text-xs font-medium bg-red-500 text-white">
+                🔴 {(statusCounts.overdue || 0) + (statusCounts.today || 0)} Urgent
+              </span>
+            )}
+            {statusCounts.soon > 0 && (
+              <span className="px-3 py-1 rounded-full text-xs font-medium bg-orange-400 text-white">
+                🟠 {statusCounts.soon} Due Soon
+              </span>
+            )}
+            {statusCounts.ontrack > 0 && (
+              <span className="px-3 py-1 rounded-full text-xs font-medium bg-white/20 text-white">
+                🟢 {statusCounts.ontrack} On Track
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
         {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 text-teal-500 animate-spin" />
-          </div>
-        ) : filteredDeadlines.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
-              <FileText className="w-8 h-8 text-gray-400" />
+          // Loading skeleton
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Loader2 className="w-4 h-4 text-teal-500 animate-spin" />
+              <span className="text-gray-500 text-sm">Syncing with HMRC...</span>
             </div>
-            <p className="text-gray-500">No deadlines found</p>
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+        ) : error ? (
+          // Error state
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mb-4">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
+            </div>
+            <p className="text-gray-700 font-medium mb-2">{error}</p>
+            <button
+              onClick={loadProfile}
+              className="text-teal-600 text-sm font-medium hover:underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : deadlineCards.length === 0 ? (
+          // Empty state - no deadlines found
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <RefreshCw className="w-4 h-4 text-teal-500 animate-spin" />
+              <span className="text-gray-500 text-sm">Syncing with HMRC...</span>
+            </div>
+            <SkeletonCard />
+            <SkeletonCard />
+            
+            <div className="mt-6 p-4 bg-teal-50 rounded-xl border border-teal-200">
+              <p className="text-teal-700 text-sm">
+                <strong>No deadline data found.</strong> Complete onboarding to sync your company's filing dates from Companies House.
+              </p>
+            </div>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filteredDeadlines.map((deadline) => {
-              const days = getDaysUntil(deadline.due_date);
-              const statusColor = getStatusColor(days);
-              const isPast = days < 0;
-              const isCompanySpecific = deadline.isCompanySpecific;
-
-              return (
-                <Card
-                  key={deadline.id}
-                  className={`border-gray-100 shadow-sm ${
-                    isPast ? 'opacity-60 bg-gray-50' : 'bg-white'
-                  } ${isCompanySpecific && !isPast ? 'border-l-4 border-l-[#066c3a]' : ''}`}
-                  data-testid={`deadline-${deadline.id}`}
-                >
-                  <CardContent className="p-4">
-                    {/* Company-specific badge */}
-                    {isCompanySpecific && !isPast && (
-                      <div className="flex items-center gap-1.5 mb-2">
-                        <Building2 className="w-3 h-3 text-[#066c3a]" />
-                        <span className="text-[#066c3a] text-xs font-medium">Your Company</span>
-                      </div>
-                    )}
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          {isPast ? (
-                            <CheckCircle2 className="w-4 h-4 text-gray-400" />
-                          ) : days < 14 ? (
-                            <AlertCircle className="w-4 h-4 text-red-500" />
-                          ) : (
-                            <Clock className={`w-4 h-4 ${isCompanySpecific ? 'text-[#066c3a]' : 'text-teal-500'}`} />
-                          )}
-                          <h3 className="text-gray-800 font-medium">{deadline.title}</h3>
-                        </div>
-                        <p className="text-gray-500 text-sm">
-                          {new Date(deadline.due_date).toLocaleDateString('en-GB', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                          })}
-                        </p>
-                        {deadline.description && (
-                          <p className="text-gray-400 text-xs mt-2">{deadline.description}</p>
-                        )}
-                      </div>
-                      <Badge className={`${statusColor} border-0`}>
-                        {isPast ? 'Passed' : `${days}d`}
-                      </Badge>
-                    </div>
-                    {deadline.hmrc_reference && (
-                      <div className="mt-3 pt-3 border-t border-gray-100">
-                        <Badge variant="outline" className="text-xs text-gray-500 border-gray-200">
-                          {deadline.hmrc_reference}
-                        </Badge>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              );
-            })}
+          // Deadline cards
+          <div className="space-y-4">
+            {deadlineCards.map((card) => (
+              <DeadlineCard
+                key={card.id}
+                icon={card.icon}
+                title={card.title}
+                description={card.description}
+                dueDate={card.dueDate}
+                status={card.status}
+                reference={card.reference}
+              />
+            ))}
+            
+            {/* Info footer */}
+            <div className="mt-6 p-4 bg-gray-100 rounded-xl">
+              <p className="text-gray-500 text-xs">
+                💡 Deadlines are calculated from your company profile. VAT deadlines are estimated based on your stagger group.
+              </p>
+            </div>
           </div>
         )}
       </div>
