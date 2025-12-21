@@ -256,11 +256,11 @@ const ChatTab = () => {
         {/* Uploaded file indicator */}
         {uploadedFile && (
           <div className="flex items-center gap-2 mb-2 px-2">
-            <Paperclip className="w-4 h-4 text-emerald-400" />
-            <span className="text-emerald-400 text-xs truncate">{uploadedFile.name}</span>
+            <Paperclip className="w-4 h-4 text-teal-500" />
+            <span className="text-teal-600 text-xs truncate">{uploadedFile.name}</span>
             <button 
               onClick={() => setUploadedFile(null)}
-              className="text-slate-500 hover:text-slate-300 text-xs"
+              className="text-gray-400 hover:text-gray-600 text-xs"
             >
               ✕
             </button>
@@ -277,14 +277,14 @@ const ChatTab = () => {
             className={`rounded-full h-12 w-12 flex-shrink-0 ${
               isConnected
                 ? 'bg-red-500 hover:bg-red-600 animate-pulse'
-                : 'bg-slate-700 hover:bg-slate-600'
+                : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
             }`}
             data-testid="voice-button"
           >
             {isConnecting ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : isConnected ? (
-              <PhoneOff className="w-5 h-5" />
+              <PhoneOff className="w-5 h-5 text-white" />
             ) : (
               <Mic className="w-5 h-5" />
             )}
@@ -295,7 +295,7 @@ const ChatTab = () => {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             size="icon"
-            className="rounded-full h-12 w-12 flex-shrink-0 bg-slate-700 hover:bg-slate-600"
+            className="rounded-full h-12 w-12 flex-shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-600"
             data-testid="upload-button"
           >
             <Paperclip className="w-5 h-5" />
@@ -307,7 +307,7 @@ const ChatTab = () => {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Type a message..."
-              className="bg-slate-800 border-slate-700 text-white rounded-full pr-12 py-6"
+              className="bg-gray-100 border-gray-200 text-gray-800 rounded-full pr-12 py-6 focus:border-teal-300 focus:ring-teal-200"
               disabled={isLoading || isConnected}
               data-testid="chat-input"
             />
@@ -315,10 +315,10 @@ const ChatTab = () => {
               type="submit"
               size="icon"
               disabled={!inputText.trim() || isLoading || isConnected}
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-emerald-500 hover:bg-emerald-600"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-[#1e6fb8] hover:bg-[#1a5fa0]"
               data-testid="send-button"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 text-white" />
             </Button>
           </div>
         </form>
