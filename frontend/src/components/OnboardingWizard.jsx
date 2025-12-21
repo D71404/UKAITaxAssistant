@@ -387,9 +387,11 @@ const OnboardingWizard = ({ onComplete }) => {
                 <div className="flex items-start gap-3">
                   <Briefcase className="w-5 h-5 text-emerald-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-400 text-sm">SIC Code</p>
+                    <p className="text-slate-400 text-sm">SIC Code{selectedCompany.sic_codes?.length > 1 ? 's' : ''}</p>
                     <p className="text-white font-medium">
-                      {selectedCompany.primary_sic_code || selectedCompany.sic_codes?.[0] || 'N/A'}
+                      {selectedCompany.sic_codes?.length > 0 
+                        ? selectedCompany.sic_codes.join(', ') 
+                        : (selectedCompany.primary_sic_code || 'N/A')}
                     </p>
                   </div>
                 </div>
