@@ -104,11 +104,14 @@ const ChatTab = () => {
   };
 
   // Send text message
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
+  const handleSendMessage = async (transformOption) => {
     if (!inputText.trim() || isLoading) return;
 
     const userMessage = inputText.trim();
+    const messageWithOption = transformOption 
+      ? `[${transformOption}] ${userMessage}` 
+      : userMessage;
+    
     setInputText('');
     addMessage('user', userMessage);
     setIsLoading(true);
@@ -120,7 +123,7 @@ const ChatTab = () => {
 
     try {
       // Call the Edge Function
-      const response = await api.askAccountant(userMessage, 'demo-profile-id');
+      const response = await api.askAccountant(messageWithOption, 'demo-profile-id');
       addMessage('assistant', response.answer);
     } catch (error) {
       console.error('Chat error:', error);
