@@ -153,16 +153,24 @@ const DeadlinesTab = () => {
               const days = getDaysUntil(deadline.due_date);
               const statusColor = getStatusColor(days);
               const isPast = days < 0;
+              const isCompanySpecific = deadline.isCompanySpecific;
 
               return (
                 <Card
                   key={deadline.id}
-                  className={`bg-slate-800/50 border-slate-700 ${
-                    isPast ? 'opacity-60' : ''
-                  }`}
+                  className={`border-slate-700 ${
+                    isPast ? 'opacity-60 bg-slate-800/50' : ''
+                  } ${isCompanySpecific ? 'bg-emerald-500/5 border-emerald-500/30' : 'bg-slate-800/50'}`}
                   data-testid={`deadline-${deadline.id}`}
                 >
                   <CardContent className="p-4">
+                    {/* Company-specific badge */}
+                    {isCompanySpecific && !isPast && (
+                      <div className="flex items-center gap-1.5 mb-2">
+                        <Building2 className="w-3 h-3 text-emerald-400" />
+                        <span className="text-emerald-400 text-xs font-medium">Your Company</span>
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
@@ -171,7 +179,7 @@ const DeadlinesTab = () => {
                           ) : days < 14 ? (
                             <AlertCircle className="w-4 h-4 text-red-400" />
                           ) : (
-                            <Clock className="w-4 h-4 text-emerald-400" />
+                            <Clock className={`w-4 h-4 ${isCompanySpecific ? 'text-emerald-400' : 'text-cyan-400'}`} />
                           )}
                           <h3 className="text-white font-medium">{deadline.title}</h3>
                         </div>
