@@ -92,8 +92,8 @@ const DeadlineCard = ({ icon: Icon, title, description, dueDate, status, referen
     },
     ontrack: {
       border: 'border-l-4 border-l-teal-500',
-      badge: 'bg-teal-100 text-teal-700',
-      icon: 'bg-teal-100 text-teal-600',
+      badge: 'bg-[#00723f]/10 text-[#005c32]',
+      icon: 'bg-[#00723f]/10 text-[#00723f]',
       label: `${days} days`,
       cardBg: 'bg-white',
     },
@@ -179,14 +179,14 @@ const RecentActivityCard = ({ filings, loading }) => {
     <Card className="border-gray-200 bg-white shadow-sm">
       <CardContent className="p-5">
         <div className="flex items-center gap-2 mb-4">
-          <History className="w-5 h-5 text-teal-600" />
+          <History className="w-5 h-5 text-[#00723f]" />
           <h3 className="text-gray-900 font-semibold">Recent Activity</h3>
           <span className="text-xs text-gray-400 ml-auto">Companies House</span>
         </div>
         <div className="space-y-3">
           {filings.slice(0, 5).map((filing, index) => (
             <div key={index} className="flex items-start gap-3 text-sm">
-              <div className="w-2 h-2 rounded-full bg-teal-500 mt-1.5 flex-shrink-0" />
+              <div className="w-2 h-2 rounded-full bg-[#00723f] mt-1.5 flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <span className="text-gray-500">
                   {new Date(filing.date).toLocaleDateString('en-GB')}
@@ -436,7 +436,7 @@ const DeadlinesTab = () => {
               onClick={() => setFilter(f.id)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 filter === f.id
-                  ? 'bg-white text-teal-600'
+                  ? 'bg-white text-[#00723f]'
                   : 'bg-white/20 text-white hover:bg-white/30'
               }`}
             >
@@ -451,7 +451,7 @@ const DeadlinesTab = () => {
         {loading ? (
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-4">
-              <Loader2 className="w-4 h-4 text-teal-500 animate-spin" />
+              <Loader2 className="w-4 h-4 text-[#00723f] animate-spin" />
               <span className="text-gray-500 text-sm">Loading deadlines...</span>
             </div>
             <SkeletonCard />
@@ -466,7 +466,7 @@ const DeadlinesTab = () => {
             <p className="text-gray-700 font-medium mb-2">{error}</p>
             <button
               onClick={loadProfile}
-              className="text-teal-600 text-sm font-medium hover:underline"
+              className="text-[#00723f] text-sm font-medium hover:underline"
             >
               Try again
             </button>

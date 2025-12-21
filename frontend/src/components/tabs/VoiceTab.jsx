@@ -220,11 +220,11 @@ const VoiceTab = () => {
 
         {/* Profile Context Badge */}
         {!isConnected && !profileLoading && profile && (
-          <Card className="bg-teal-50 border-teal-200 mb-6 max-w-sm">
+          <Card className="bg-[#00723f]/5 border-[#00723f]/20 mb-6 max-w-sm">
             <CardContent className="p-3 flex items-center gap-3">
-              <Building2 className="w-5 h-5 text-teal-600 flex-shrink-0" />
+              <Building2 className="w-5 h-5 text-[#00723f] flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="text-teal-600 text-xs font-medium">Personalized for</p>
+                <p className="text-[#00723f] text-xs font-medium">Personalized for</p>
                 <p className="text-gray-800 text-sm truncate">{profile.business_name}</p>
               </div>
             </CardContent>

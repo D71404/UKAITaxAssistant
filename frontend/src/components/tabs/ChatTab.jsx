@@ -171,8 +171,8 @@ const ChatTab = () => {
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center px-6">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-teal-100 to-teal-200 flex items-center justify-center mb-6 border border-teal-200">
-              <MessageSquare className="w-10 h-10 text-teal-600" />
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-teal-100 to-teal-200 flex items-center justify-center mb-6 border border-[#00723f]/20">
+              <MessageSquare className="w-10 h-10 text-[#00723f]" />
             </div>
             <h2 className="text-xl font-semibold text-gray-800 mb-2">How can I help?</h2>
             <p className="text-gray-500 mb-6">Ask me anything about UK taxes, HMRC rules, or deadlines.</p>
@@ -187,7 +187,7 @@ const ChatTab = () => {
                 <Button
                   key={q}
                   variant="outline"
-                  className="w-full justify-start text-left border-gray-200 text-gray-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-700 rounded-xl bg-white"
+                  className="w-full justify-start text-left border-gray-200 text-gray-700 hover:bg-[#00723f]/5 hover:border-[#00723f]/30 hover:text-[#005c32] rounded-xl bg-white"
                   onClick={() => setInputText(q)}
                 >
                   {q}
@@ -218,7 +218,7 @@ const ChatTab = () => {
           <div className="flex justify-start">
             <div className="bg-white rounded-2xl rounded-bl-md px-4 py-3 shadow-sm border border-gray-200">
               <div className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-teal-500" />
+                <Loader2 className="w-4 h-4 animate-spin text-[#00723f]" />
                 <span className="text-gray-500 text-sm">Thinking...</span>
               </div>
             </div>
@@ -228,10 +228,10 @@ const ChatTab = () => {
 
       {/* Voice Status */}
       {isConnected && (
-        <div className="px-4 py-2 bg-teal-50 border-t border-teal-100">
+        <div className="px-4 py-2 bg-[#00723f]/5 border-t border-teal-100">
           <div className="flex items-center justify-center gap-2">
-            <Volume2 className={`w-4 h-4 text-teal-600 ${isSpeaking ? 'animate-bounce' : ''}`} />
-            <span className="text-teal-600 text-sm font-medium">Listening... Speak now</span>
+            <Volume2 className={`w-4 h-4 text-[#00723f] ${isSpeaking ? 'animate-bounce' : ''}`} />
+            <span className="text-[#00723f] text-sm font-medium">Listening... Speak now</span>
           </div>
         </div>
       )}

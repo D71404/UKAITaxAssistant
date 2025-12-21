@@ -71,7 +71,7 @@ const ProfileTab = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full bg-gray-50">
-        <Loader2 className="w-8 h-8 text-teal-500 animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#00723f] animate-spin" />
       </div>
     );
   }
@@ -118,7 +118,7 @@ const ProfileTab = () => {
           <Card className="bg-white border-gray-100 shadow-sm">
             <CardContent className="p-4 space-y-4">
               <h3 className="text-gray-800 font-medium flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-teal-500" />
+                <Building2 className="w-4 h-4 text-[#00723f]" />
                 Company Details
               </h3>
 
