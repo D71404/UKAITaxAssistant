@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import ChatTab from '@/components/tabs/ChatTab';
 import DeadlinesTab from '@/components/tabs/DeadlinesTab';
+import VoiceTab from '@/components/tabs/VoiceTab';
 import ProfileTab from '@/components/tabs/ProfileTab';
-import { MessageSquare, Calendar, User } from 'lucide-react';
+import { MessageSquare, Calendar, Mic, User } from 'lucide-react';
 
 const MainApp = () => {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ const MainApp = () => {
   const tabs = [
     { id: 'chat', label: 'Chat', icon: MessageSquare, path: '/app' },
     { id: 'deadlines', label: 'Deadlines', icon: Calendar, path: '/app/deadlines' },
+    { id: 'voice', label: 'Voice', icon: Mic, path: '/app/voice' },
     { id: 'profile', label: 'Profile', icon: User, path: '/app/profile' },
   ];
 
@@ -24,6 +26,7 @@ const MainApp = () => {
         <Routes>
           <Route path="/" element={<ChatTab />} />
           <Route path="/deadlines" element={<DeadlinesTab />} />
+          <Route path="/voice" element={<VoiceTab />} />
           <Route path="/profile" element={<ProfileTab />} />
         </Routes>
       </div>
