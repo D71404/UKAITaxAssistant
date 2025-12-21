@@ -82,7 +82,7 @@ const SmartExpenseButton = ({ isInline = false }) => {
       icon: Camera,
       label: 'Scan Receipt',
       description: 'Take a photo or upload an image',
-      color: 'from-emerald-500 to-cyan-500',
+      bgColor: 'bg-[#066c3a]',
       onClick: handleScanReceipt,
     },
     {
@@ -90,7 +90,7 @@ const SmartExpenseButton = ({ isInline = false }) => {
       icon: Mic,
       label: 'Tell AI',
       description: 'Speak your expense details',
-      color: 'from-red-500 to-pink-500',
+      bgColor: 'bg-[#1e6fb8]',
       onClick: handleTellAI,
     },
     {
@@ -98,7 +98,7 @@ const SmartExpenseButton = ({ isInline = false }) => {
       icon: MessageSquare,
       label: 'Type Expense',
       description: 'Chat with your tax advisor',
-      color: 'from-purple-500 to-indigo-500',
+      bgColor: 'bg-[#1e6fb8]',
       onClick: handleTypeExpense,
     },
   ];
