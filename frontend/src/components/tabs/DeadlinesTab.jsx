@@ -415,26 +415,20 @@ const DeadlinesTab = () => {
               Try again
             </button>
           </div>
-        ) : deadlineCards.length === 0 ? (
-          // Empty state - no deadlines found
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-4">
-              <RefreshCw className="w-4 h-4 text-teal-500 animate-spin" />
-              <span className="text-gray-500 text-sm">Syncing with HMRC...</span>
+        ) : filteredDeadlines.length === 0 ? (
+          // Empty state - no deadlines for this filter
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+              <Calendar className="w-8 h-8 text-gray-400" />
             </div>
-            <SkeletonCard />
-            <SkeletonCard />
-            
-            <div className="mt-6 p-4 bg-teal-50 rounded-xl border border-teal-200">
-              <p className="text-teal-700 text-sm">
-                <strong>No deadline data found.</strong> Complete onboarding to sync your company filing dates from Companies House.
-              </p>
-            </div>
+            <p className="text-gray-500">
+              {filter === 'past' ? 'No past deadlines' : filter === 'upcoming' ? 'No upcoming deadlines' : 'No deadlines found'}
+            </p>
           </div>
         ) : (
           // Deadline cards
           <div className="space-y-4">
-            {deadlineCards.map((card) => (
+            {filteredDeadlines.map((card) => (
               <DeadlineCard
                 key={card.id}
                 icon={card.icon}
