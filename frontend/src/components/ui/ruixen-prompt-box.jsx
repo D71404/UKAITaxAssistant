@@ -80,7 +80,7 @@ export default function RuixenPromptBox({
         )}
 
         {/* Main Input Box */}
-        <div className="relative rounded-xl bg-gray-900/50 dark:bg-white/5 border border-gray-700/50 p-4 shadow-sm backdrop-blur-sm">
+        <div className="relative rounded-xl bg-gray-100 border border-gray-200 p-4 shadow-sm">
           {currentOption && (
             <div
               className={cn(
@@ -113,14 +113,14 @@ export default function RuixenPromptBox({
             }}
             disabled={disabled || isLoading}
             className={cn(
-              "w-full resize-none bg-transparent border-none text-gray-100 text-sm sm:text-base",
-              "focus:outline-none focus-visible:ring-0 placeholder:text-gray-500",
+              "w-full resize-none bg-transparent border-none text-gray-800 text-sm sm:text-base",
+              "focus:outline-none focus-visible:ring-0 placeholder:text-gray-400",
               "min-h-[60px] max-h-[200px]"
             )}
           />
 
           {/* Action Buttons Row */}
-          <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-700/30">
+          <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-200">
             {/* Left side buttons */}
             <div className="flex items-center gap-2">
               {/* Voice Button */}
@@ -133,8 +133,8 @@ export default function RuixenPromptBox({
                 className={cn(
                   "rounded-full h-9 w-9",
                   isVoiceConnected
-                    ? "bg-red-500/20 hover:bg-red-500/30 text-red-400 animate-pulse"
-                    : "hover:bg-gray-700/50 text-gray-400 hover:text-teal-400"
+                    ? "bg-red-100 hover:bg-red-200 text-red-500 animate-pulse"
+                    : "hover:bg-gray-200 text-gray-500 hover:text-teal-600"
                 )}
                 data-testid="voice-button"
               >
@@ -153,7 +153,7 @@ export default function RuixenPromptBox({
                 onClick={() => fileInputRef?.current?.click()}
                 size="icon"
                 variant="ghost"
-                className="rounded-full h-9 w-9 hover:bg-gray-700/50 text-gray-400 hover:text-teal-400"
+                className="rounded-full h-9 w-9 hover:bg-gray-200 text-gray-500 hover:text-teal-600"
                 data-testid="upload-button"
               >
                 <Paperclip className="w-4 h-4" />
@@ -167,7 +167,7 @@ export default function RuixenPromptBox({
                 "p-2.5 rounded-full transition-all duration-200",
                 canSend && !isLoading && !disabled
                   ? "bg-gradient-to-r from-teal-500 to-emerald-400 text-white hover:from-teal-600 hover:to-emerald-500 shadow-lg shadow-teal-500/25"
-                  : "bg-gray-700/50 text-gray-500 cursor-not-allowed"
+                  : "bg-gray-200 text-gray-400 cursor-not-allowed"
               )}
               disabled={(!canSend || isLoading || disabled)}
               type="button"
@@ -195,8 +195,8 @@ export default function RuixenPromptBox({
                 className={cn(
                   "flex items-center gap-2 px-3 py-1.5 text-xs rounded-full border transition-all",
                   isSelected
-                    ? "bg-teal-500/20 border-teal-500 text-teal-400"
-                    : "bg-transparent border-gray-700/50 text-gray-400 hover:bg-gray-800/50 hover:border-gray-600"
+                    ? "bg-teal-100 border-teal-400 text-teal-700"
+                    : "bg-transparent border-gray-200 text-gray-500 hover:bg-gray-100 hover:border-gray-300"
                 )}
               >
                 <Icon className={cn("w-4 h-4", color)} />
