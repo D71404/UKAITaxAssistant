@@ -178,11 +178,24 @@ const OnboardingWizard = ({ onComplete }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      // Create profile in Supabase (only using columns that exist in the schema)
+      // Create profile in Supabase with all company details
       const { error } = await supabase.from('profiles').insert({
         user_id: user.id,
         type: 'business',
         business_name: selectedCompany?.company_name,
+        company_number: selectedCompany?.company_number,
+        registered_address: typeof selectedCompany?.registered_office_address === 'string' 
+          ? selectedCompany.registered_office_address 
+          : formatAddress(selectedCompany?.registered_office_address),
+        incorporation_date: selectedCompany?.date_of_creation || null,
+        sic_codes: selectedCompany?.sic_codes || [],
+        primary_sic_code: selectedCompany?.sic_codes?.[0] || selectedCompany?.primary_sic_code || null,
+        accounts_next_due: selectedCompany?.accounts_next_due || null,
+        confirmation_statement_next_due: selectedCompany?.confirmation_statement_next_due || null,
+        company_status: selectedCompany?.company_status || null,
+        is_vat_registered: isVatRegistered,
+        vat_stagger_group: isVatRegistered ? vatStaggerGroup : null,
+        has_paye: hasPaye,
       });
 
       if (error) throw error;
