@@ -250,7 +250,8 @@ async function generateChatResponse(userQuery: string, systemPrompt: string): Pr
   const projectId = Deno.env.get("GCP_PROJECT_ID") || "my-hackathon-project";
   const region = Deno.env.get("GCP_REGION") || "us-central1";
   
-  const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-1.5-flash:generateContent`;
+  // Using Gemini 2.0 Flash - latest stable model
+  const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/gemini-2.0-flash:generateContent`;
 
   const response = await fetch(url, {
     method: "POST",
