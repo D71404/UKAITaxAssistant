@@ -163,7 +163,7 @@ const VoiceTab = () => {
             enableVoiceControl={isConnected}
             className="rounded-full overflow-hidden"
             onVoiceDetected={setVoiceDetected}
-            hue={180}
+            hue={150}
           />
           
           {/* Status overlay */}
