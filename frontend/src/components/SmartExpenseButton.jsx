@@ -65,11 +65,8 @@ const SmartExpenseButton = ({ isInline = false }) => {
 
   const handleTellAI = () => {
     setIsOpen(false);
-    // Navigate to voice tab and trigger auto-start
+    // Navigate to voice tab
     navigate('/app/voice', { state: { autoStart: true } });
-    if (onStartVoice) {
-      onStartVoice();
-    }
   };
 
   const handleTypeExpense = () => {
