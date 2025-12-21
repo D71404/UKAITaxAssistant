@@ -447,6 +447,46 @@ const DeadlinesTab = () => {
               Try again
             </button>
           </div>
+        ) : filter === 'past' ? (
+          // Past filings from Companies House
+          <div className="space-y-4">
+            {loadingPast ? (
+              <>
+                <div className="flex items-center gap-2 mb-4">
+                  <Loader2 className="w-4 h-4 text-teal-500 animate-spin" />
+                  <span className="text-gray-500 text-sm">Fetching from Companies House...</span>
+                </div>
+                <SkeletonCard />
+                <SkeletonCard />
+                <SkeletonCard />
+              </>
+            ) : pastFilings.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+                  <History className="w-8 h-8 text-gray-400" />
+                </div>
+                <p className="text-gray-500">No filing history found</p>
+                {profile?.company_number && (
+                  <button
+                    onClick={loadPastFilings}
+                    className="mt-3 text-teal-600 text-sm font-medium hover:underline"
+                  >
+                    Refresh from Companies House
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 mb-2">
+                  <History className="w-4 h-4 text-gray-500" />
+                  <span className="text-gray-600 text-sm font-medium">Filing History from Companies House</span>
+                </div>
+                {pastFilings.map((filing, index) => (
+                  <PastFilingCard key={index} filing={filing} />
+                ))}
+              </>
+            )}
+          </div>
         ) : filteredDeadlines.length === 0 ? (
           // Empty state - no deadlines for this filter
           <div className="flex flex-col items-center justify-center py-12 text-center">
