@@ -1,5 +1,5 @@
 // search-companies - Supabase Edge Function
-// Handles both "Search by Name" and "Get Company Profile"
+// Handles "Search by Name", "Get Company Profile", and "Get Filing History"
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
@@ -12,13 +12,14 @@ const corsHeaders = {
 interface RequestBody {
   query?: string;           // Used for searching
   company_number?: string;  // Used for fetching full profile
+  get_filing_history?: boolean; // Used to fetch filing history
 }
 
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
 
   try {
-    const { query, company_number }: RequestBody = await req.json();
+    const { query, company_number, get_filing_history }: RequestBody = await req.json();
     const apiKey = Deno.env.get("COMPANIES_HOUSE_API_KEY");
 
     if (!apiKey) {
@@ -26,6 +27,35 @@ serve(async (req: Request) => {
     }
 
     const authHeader = "Basic " + btoa(`${apiKey}:`);
+
+    // MODE 3: GET FILING HISTORY (If company_number and get_filing_history are provided)
+    if (company_number && get_filing_history) {
+      console.log(`Fetching filing history for: ${company_number}`);
+      const filingUrl = `https://api.company-information.service.gov.uk/company/${company_number}/filing-history?items_per_page=20`;
+      
+      const response = await fetch(filingUrl, {
+        headers: { "Authorization": authHeader, "Accept": "application/json" }
+      });
+
+      if (!response.ok) throw new Error("Failed to fetch filing history");
+      
+      const data = await response.json();
+      
+      // Map filing history to a cleaner format
+      const filings = (data.items || []).map((item: any) => ({
+        date: item.date,
+        type: item.type,
+        description: item.description,
+        category: item.category,
+        action_date: item.action_date,
+        paper_filed: item.paper_filed || false,
+      }));
+
+      return new Response(JSON.stringify({ 
+        filings,
+        total_count: data.total_count || filings.length
+      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // MODE 1: GET FULL PROFILE (If company_number is provided)
     if (company_number) {
