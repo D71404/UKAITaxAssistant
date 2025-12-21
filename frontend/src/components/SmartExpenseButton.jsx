@@ -127,26 +127,26 @@ const SmartExpenseButton = ({ isOpen = false, setIsOpen }) => {
           isOpen ? 'translate-y-0' : 'translate-y-full'
         }`}
       >
-        <div className="bg-slate-900 rounded-t-3xl border-t border-slate-700 p-6 pb-24 safe-area-bottom">
+        <div className="bg-white rounded-t-3xl border-t border-gray-200 p-6 pb-24 safe-area-bottom shadow-2xl">
           {/* Handle */}
-          <div className="w-12 h-1 bg-slate-700 rounded-full mx-auto mb-6" />
+          <div className="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-6" />
           
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#066c3a] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center">
                 <Receipt className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-white">Log Expense</h2>
-                <p className="text-xs text-slate-400">Choose how to add your expense</p>
+                <h2 className="text-lg font-bold text-gray-900">Log Expense</h2>
+                <p className="text-xs text-gray-500">Choose how to add your expense</p>
               </div>
             </div>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-white"
+              className="text-gray-400 hover:text-gray-600"
             >
               <X className="w-5 h-5" />
             </Button>
@@ -161,7 +161,7 @@ const SmartExpenseButton = ({ isOpen = false, setIsOpen }) => {
               return (
                 <Card 
                   key={action.id}
-                  className="bg-slate-800/50 border-slate-700 cursor-pointer hover:border-slate-600 transition-colors"
+                  className="bg-gray-50 border-gray-200 cursor-pointer hover:border-teal-300 hover:bg-teal-50 transition-colors"
                   onClick={isScanning ? undefined : action.onClick}
                 >
                   <CardContent className="p-4 flex items-center gap-4">
@@ -173,8 +173,8 @@ const SmartExpenseButton = ({ isOpen = false, setIsOpen }) => {
                       )}
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-white font-medium">{action.label}</h3>
-                      <p className="text-slate-400 text-sm">{action.description}</p>
+                      <h3 className="text-gray-900 font-medium">{action.label}</h3>
+                      <p className="text-gray-500 text-sm">{action.description}</p>
                     </div>
                   </CardContent>
                 </Card>
