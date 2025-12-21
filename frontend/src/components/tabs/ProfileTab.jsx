@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import {
   User,
@@ -17,6 +16,10 @@ import {
   Users,
   Mail,
   ChevronRight,
+  Briefcase,
+  FileText,
+  Clock,
+  CheckCircle,
 } from 'lucide-react';
 
 const ProfileTab = () => {
