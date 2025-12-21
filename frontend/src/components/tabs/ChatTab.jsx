@@ -157,12 +157,13 @@ const ChatTab = () => {
   };
 
   return (
-    <div className="flex flex-col h-full" data-testid="chat-tab">
-      {/* Header */}
-      <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700 p-4 sticky top-0 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center">
-            <PoundSterling className="w-6 h-6 text-white" />
+    <div className="flex flex-col h-full bg-white" data-testid="chat-tab">
+      {/* Header - Teal Gradient */}
+      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 pb-8 rounded-b-3xl shadow-lg">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <PoundSterling className="w-7 h-7 text-white" />
           </div>
           <div>
             <h1 className="text-lg font-bold text-white">TaxWhisper</h1>
