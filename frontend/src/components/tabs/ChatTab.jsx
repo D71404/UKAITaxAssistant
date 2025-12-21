@@ -119,6 +119,11 @@ const ChatTab = () => {
     addMessage('user', userMessage);
     setIsLoading(true);
 
+    // Clear uploaded file reference after sending
+    if (uploadedFile) {
+      setUploadedFile(null);
+    }
+
     try {
       // Call the Edge Function
       const response = await api.askAccountant(userMessage, 'demo-profile-id');
@@ -128,6 +133,26 @@ const ChatTab = () => {
       addMessage('assistant', 'Sorry, I encountered an error. Please try again.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Handle file upload
+  const handleFileUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    console.log('File uploaded in chat:', {
+      name: file.name,
+      type: file.type,
+      size: `${(file.size / 1024).toFixed(2)} KB`,
+    });
+
+    setUploadedFile(file);
+    setInputText(`I've uploaded a receipt (${file.name}). Please analyze it and help me log this expense.`);
+
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
