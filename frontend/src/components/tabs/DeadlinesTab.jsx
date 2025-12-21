@@ -24,7 +24,70 @@ const DeadlinesTab = () => {
   const loadDeadlines = async () => {
     try {
       // Fetch general HMRC deadlines
-      const generalDeadlines = await api.getDeadlines();
+      let generalDeadlines = [];
+      try {
+        generalDeadlines = await api.getDeadlines();
+      } catch (err) {
+        console.log('Could not fetch deadlines from database, using defaults');
+      }
+      
+      // If no deadlines from database, use default UK tax deadlines
+      if (!generalDeadlines || generalDeadlines.length === 0) {
+        const today = new Date();
+        const currentYear = today.getFullYear();
+        const nextYear = currentYear + 1;
+        
+        generalDeadlines = [
+          {
+            id: 'sa-online',
+            title: 'Self Assessment Tax Return (Online)',
+            due_date: `${nextYear}-01-31`,
+            profile_type: 'personal',
+            description: `Deadline for submitting your online Self Assessment tax return and paying any tax owed for the ${currentYear - 1}-${String(currentYear).slice(-2)} tax year.`,
+            hmrc_reference: 'SA100',
+          },
+          {
+            id: 'vat-q1',
+            title: 'VAT Return Q1',
+            due_date: `${nextYear}-05-07`,
+            profile_type: 'business',
+            description: `Quarterly VAT return deadline. Submit and pay VAT for January-March ${nextYear} quarter.`,
+            hmrc_reference: 'VAT100',
+          },
+          {
+            id: 'corp-tax',
+            title: 'Corporation Tax Payment',
+            due_date: `${nextYear}-04-01`,
+            profile_type: 'business',
+            description: 'Corporation Tax payment deadline. Payment due 9 months and 1 day after accounting period ends.',
+            hmrc_reference: 'CT600',
+          },
+          {
+            id: 'paye-monthly',
+            title: 'PAYE Monthly Payment',
+            due_date: `${nextYear}-01-22`,
+            profile_type: 'business',
+            description: `Monthly PAYE payment deadline if paying electronically. Pay PAYE tax and National Insurance for December ${currentYear}.`,
+            hmrc_reference: 'PAYE',
+          },
+          {
+            id: 'sa-payment',
+            title: 'Payment on Account (1st)',
+            due_date: `${nextYear}-01-31`,
+            profile_type: 'personal',
+            description: `First payment on account for the ${currentYear}-${String(nextYear).slice(-2)} tax year.`,
+            hmrc_reference: 'SA100',
+          },
+          {
+            id: 'sa-payment-2',
+            title: 'Payment on Account (2nd)',
+            due_date: `${nextYear}-07-31`,
+            profile_type: 'personal',
+            description: `Second payment on account for the ${currentYear}-${String(nextYear).slice(-2)} tax year.`,
+            hmrc_reference: 'SA100',
+          },
+        ];
+      }
       
       // Fetch user's profile for company-specific deadlines
       const { data: { user } } = await supabase.auth.getUser();
