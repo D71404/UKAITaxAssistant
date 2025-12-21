@@ -133,14 +133,14 @@ export function Dock({
       <nav 
         role="navigation" 
         aria-label="Main Dock" 
-        className="dock-nav fixed bottom-6 left-1/2 -translate-x-1/2 z-50"
+        className="dock-nav dock-container fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 safe-area-bottom"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
         <ul
           className={cn(
-            "flex items-end gap-3 rounded-2xl px-4 py-3",
-            "border border-gray-200 bg-white/90 backdrop-blur-md",
+            "flex items-end gap-2 sm:gap-3 rounded-2xl px-3 sm:px-4 py-2 sm:py-3",
+            "border border-gray-200 bg-white/95 backdrop-blur-md",
             "shadow-xl shadow-zinc-900/10",
             className
           )}
