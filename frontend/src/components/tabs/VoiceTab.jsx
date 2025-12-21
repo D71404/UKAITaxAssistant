@@ -72,16 +72,6 @@ const VoiceTab = () => {
   const isConnected = status === 'connected';
   const isConnecting = status === 'connecting';
 
-  // Helper to get VAT period description
-  const getVatPeriodDescription = (staggerGroup) => {
-    const periods = {
-      'group1': 'March, June, September, December',
-      'group2': 'April, July, October, January',
-      'group3': 'May, August, November, February',
-    };
-    return staggerGroup ? periods[staggerGroup] || 'Unknown' : 'N/A';
-  };
-
   // Start voice session with profile context
   const startVoiceSession = useCallback(async () => {
     if (!agentId) {
