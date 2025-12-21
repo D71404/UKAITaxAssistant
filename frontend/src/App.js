@@ -2,6 +2,7 @@ import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { PoundSterling } from "lucide-react";
 import SplashScreen from "@/components/SplashScreen";
 import AuthPage from "@/components/AuthPage";
 import OnboardingWizard from "@/components/OnboardingWizard";
