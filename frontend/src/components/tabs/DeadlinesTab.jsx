@@ -306,7 +306,15 @@ const DeadlinesTab = () => {
 
   const deadlineCards = buildDeadlineCards();
   
-  // Count by status for summary
+  // Filter deadlines based on selected filter
+  const filteredDeadlines = deadlineCards.filter((card) => {
+    const days = getDaysUntil(card.dueDate);
+    if (filter === 'upcoming') return days >= 0;
+    if (filter === 'past') return days < 0;
+    return true; // 'all'
+  });
+  
+  // Count by status for summary (from all cards, not filtered)
   const statusCounts = deadlineCards.reduce((acc, card) => {
     acc[card.status] = (acc[card.status] || 0) + 1;
     return acc;
