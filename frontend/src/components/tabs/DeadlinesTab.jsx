@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, api } from '@/lib/supabase';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Calendar,
@@ -11,6 +11,8 @@ import {
   CheckCircle,
   Loader2,
   RefreshCw,
+  History,
+  FileCheck,
 } from 'lucide-react';
 
 // Helper: Calculate next VAT deadline based on stagger group
