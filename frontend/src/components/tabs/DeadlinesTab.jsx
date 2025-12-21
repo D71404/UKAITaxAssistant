@@ -404,7 +404,7 @@ const DeadlinesTab = () => {
   return (
     <div className="flex flex-col h-full bg-white" data-testid="deadlines-tab">
       {/* Header */}
-      <div className="bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 p-6 pb-6 rounded-b-3xl shadow-lg">
+      <div className="bg-gradient-to-br from-[#00723f] via-[#005c32] to-[#004d2a] p-6 pb-6 rounded-b-3xl shadow-lg">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">

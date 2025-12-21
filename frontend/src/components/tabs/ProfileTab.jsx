@@ -79,7 +79,7 @@ const ProfileTab = () => {
   return (
     <div className="flex flex-col h-full bg-white" data-testid="profile-tab">
       {/* Header - Teal Gradient */}
-      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 pb-8 rounded-b-3xl shadow-lg">
+      <div className="bg-gradient-to-br from-[#00723f] via-[#00623a] to-[#005c32] p-6 pb-8 rounded-b-3xl shadow-lg">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
             <User className="w-7 h-7 text-white" />
@@ -97,7 +97,7 @@ const ProfileTab = () => {
         <Card className="bg-white border-gray-100 shadow-sm">
           <CardContent className="p-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#00723f] to-[#005c32] flex items-center justify-center">
                 <span className="text-2xl font-bold text-white">
                   {user?.email?.[0]?.toUpperCase() || 'U'}
                 </span>

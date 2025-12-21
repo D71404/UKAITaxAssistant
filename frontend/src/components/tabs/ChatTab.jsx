@@ -153,7 +153,7 @@ const ChatTab = () => {
   return (
     <div className="flex flex-col h-full bg-white" data-testid="chat-tab">
       {/* Header - Teal Gradient */}
-      <div className="bg-gradient-to-br from-teal-500 via-teal-600 to-teal-700 p-6 pb-8 rounded-b-3xl shadow-lg">
+      <div className="bg-gradient-to-br from-[#00723f] via-[#005c32] to-[#004d2a] p-6 pb-8 rounded-b-3xl shadow-lg">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
@@ -204,7 +204,7 @@ const ChatTab = () => {
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${
                   msg.role === 'user'
-                    ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white rounded-br-md'
+                    ? 'bg-gradient-to-r from-[#00723f] to-emerald-500 text-white rounded-br-md'
                     : 'bg-white text-gray-800 rounded-bl-md border border-gray-200'
                 }`}
               >

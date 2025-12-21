@@ -143,7 +143,7 @@ const VoiceTab = () => {
   return (
     <div className="flex flex-col h-full bg-gray-50" data-testid="voice-tab">
       {/* Header - Teal Gradient */}
-      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 rounded-b-3xl shadow-lg">
+      <div className="bg-gradient-to-br from-[#00723f] via-[#00623a] to-[#005c32] p-6 rounded-b-3xl shadow-lg">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
             <Mic className="w-7 h-7 text-white" />
