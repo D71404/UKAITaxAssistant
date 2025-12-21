@@ -363,6 +363,29 @@ const DeadlinesTab = () => {
             )}
           </div>
         )}
+
+        {/* Filter Tabs */}
+        {!loading && deadlineCards.length > 0 && (
+          <div className="flex gap-2 mt-4">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'upcoming', label: 'Upcoming' },
+              { id: 'past', label: 'Past' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => setFilter(f.id)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                  filter === f.id
+                    ? 'bg-white text-teal-600'
+                    : 'bg-white/20 text-white hover:bg-white/30'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Content */}
