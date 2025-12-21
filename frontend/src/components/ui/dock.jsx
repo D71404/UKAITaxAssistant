@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useRef, useCallback } from "react"
+import { useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
 const scaleValue = function (value, from, to) {
@@ -13,7 +13,6 @@ export function DockIcon({
   src,
   name,
   onClick,
-  onMouseMove,
   children,
   iconSize = 48,
   isActive,
@@ -21,16 +20,13 @@ export function DockIcon({
   return (
     <li
       style={{
-        transition: "width 150ms cubic-bezier(0.25, 1, 0.5, 1), height 150ms cubic-bezier(0.25, 1, 0.5, 1), margin-top 150ms cubic-bezier(0.25, 1, 0.5, 1)",
         "--icon-size": `${iconSize}px`,
-        width: `${iconSize}px`,
-        height: `${iconSize}px`,
       }}
-      onMouseMove={onMouseMove}
       onClick={onClick}
       className={cn(
-        "icon group/li flex cursor-pointer items-center justify-center",
-        "hover:-mt-[calc(var(--icon-size)/2)] hover:!h-[calc(var(--icon-size)*1.5)] hover:!w-[calc(var(--icon-size)*1.5)]",
+        "dock-icon group/li flex cursor-pointer items-center justify-center transition-all duration-150 ease-out",
+        "h-[var(--icon-size)] w-[var(--icon-size)]",
+        "hover:-mt-6 hover:h-[72px] hover:w-[72px]",
         "[&_img]:object-contain",
         className
       )}
@@ -75,16 +71,18 @@ export function DockIcon({
 export function Dock({
   className,
   children,
-  maxAdditionalSize = 5,
   iconSize = 48,
 }) {
-  const dockRef = useRef(null)
+  const [offsets, setOffsets] = useState({ left: 0, right: 0 })
+  const maxAdditionalSize = 5
 
-  const handleIconHover = useCallback((e) => {
-    if (!dockRef.current) return
+  const handleMouseMove = (e) => {
+    const target = e.target.closest('.dock-icon')
+    if (!target) return
+    
     const mousePos = e.clientX
-    const iconPosLeft = e.currentTarget.getBoundingClientRect().left
-    const iconWidth = e.currentTarget.getBoundingClientRect().width
+    const iconPosLeft = target.getBoundingClientRect().left
+    const iconWidth = target.getBoundingClientRect().width
 
     const cursorDistance = (mousePos - iconPosLeft) / iconWidth
     const offsetPixels = scaleValue(
@@ -93,58 +91,52 @@ export function Dock({
       [maxAdditionalSize * -1, maxAdditionalSize]
     )
 
-    dockRef.current.style.setProperty(
-      "--dock-offset-left",
-      `${offsetPixels * -1}px`
-    )
+    setOffsets({
+      left: offsetPixels * -1,
+      right: offsetPixels,
+    })
+  }
 
-    dockRef.current.style.setProperty(
-      "--dock-offset-right",
-      `${offsetPixels}px`
-    )
-  }, [maxAdditionalSize])
-
-  // Clone children with additional props
-  const enhancedChildren = React.Children.map(children, (child) => {
-    if (React.isValidElement(child)) {
-      return React.cloneElement(child, {
-        onMouseMove: handleIconHover,
-        iconSize,
-      })
-    }
-    return child
-  })
+  const handleMouseLeave = () => {
+    setOffsets({ left: 0, right: 0 })
+  }
 
   return (
     <>
       <style>
         {`
-          .dock-container .icon:hover + .icon {
-            width: calc(var(--icon-size) * 1.33 + var(--dock-offset-right, 0px)) !important;
-            height: calc(var(--icon-size) * 1.33 + var(--dock-offset-right, 0px)) !important;
-            margin-top: calc(var(--icon-size) * -0.33 + var(--dock-offset-right, 0) * -1);
+          .dock-nav .dock-icon:hover + .dock-icon {
+            width: calc(48px * 1.33 + ${offsets.right}px) !important;
+            height: calc(48px * 1.33 + ${offsets.right}px) !important;
+            margin-top: calc(48px * -0.33 + ${offsets.right * -1}px);
           }
 
-          .dock-container .icon:hover + .icon + .icon {
-            width: calc(var(--icon-size) * 1.17 + var(--dock-offset-right, 0px)) !important;
-            height: calc(var(--icon-size) * 1.17 + var(--dock-offset-right, 0px)) !important;
-            margin-top: calc(var(--icon-size) * -0.17 + var(--dock-offset-right, 0) * -1);
+          .dock-nav .dock-icon:hover + .dock-icon + .dock-icon {
+            width: calc(48px * 1.17 + ${offsets.right}px) !important;
+            height: calc(48px * 1.17 + ${offsets.right}px) !important;
+            margin-top: calc(48px * -0.17 + ${offsets.right * -1}px);
           }
 
-          .dock-container .icon:has(+ .icon:hover) {
-            width: calc(var(--icon-size) * 1.33 + var(--dock-offset-left, 0px)) !important;
-            height: calc(var(--icon-size) * 1.33 + var(--dock-offset-left, 0px)) !important;
-            margin-top: calc(var(--icon-size) * -0.33 + var(--dock-offset-left, 0) * -1);
+          .dock-nav .dock-icon:has(+ .dock-icon:hover) {
+            width: calc(48px * 1.33 + ${offsets.left}px) !important;
+            height: calc(48px * 1.33 + ${offsets.left}px) !important;
+            margin-top: calc(48px * -0.33 + ${offsets.left * -1}px);
           }
 
-          .dock-container .icon:has(+ .icon + .icon:hover) {
-            width: calc(var(--icon-size) * 1.17 + var(--dock-offset-left, 0px)) !important;
-            height: calc(var(--icon-size) * 1.17 + var(--dock-offset-left, 0px)) !important;
-            margin-top: calc(var(--icon-size) * -0.17 + var(--dock-offset-left, 0) * -1);
+          .dock-nav .dock-icon:has(+ .dock-icon + .dock-icon:hover) {
+            width: calc(48px * 1.17 + ${offsets.left}px) !important;
+            height: calc(48px * 1.17 + ${offsets.left}px) !important;
+            margin-top: calc(48px * -0.17 + ${offsets.left * -1}px);
           }
         `}
       </style>
-      <nav ref={dockRef} role="navigation" aria-label="Main Dock" className="dock-container">
+      <nav 
+        role="navigation" 
+        aria-label="Main Dock" 
+        className="dock-nav"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+      >
         <ul
           className={cn(
             "flex items-end gap-1 rounded-2xl p-2",
@@ -153,7 +145,7 @@ export function Dock({
             className
           )}
         >
-          {enhancedChildren}
+          {children}
         </ul>
       </nav>
     </>
