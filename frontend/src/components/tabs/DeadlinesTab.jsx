@@ -277,10 +277,11 @@ const DeadlinesTab = () => {
 
   // Fetch past filings when "Past" filter is selected
   useEffect(() => {
-    if (filter === 'past' && profile?.company_number && pastFilings.length === 0) {
+    if (filter === 'past' && profile?.company_number) {
       loadPastFilings();
     }
-  }, [filter, profile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, profile?.company_number]);
 
   const loadPastFilings = async () => {
     if (!profile?.company_number) return;
