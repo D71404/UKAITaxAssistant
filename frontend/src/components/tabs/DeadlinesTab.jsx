@@ -143,9 +143,9 @@ const DeadlinesTab = () => {
         ) : filteredDeadlines.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
-              <FileText className="w-8 h-8 text-slate-500" />
+              <FileText className="w-8 h-8 text-gray-400" />
             </div>
-            <p className="text-slate-400">No deadlines found</p>
+            <p className="text-gray-500">No deadlines found</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -158,32 +158,32 @@ const DeadlinesTab = () => {
               return (
                 <Card
                   key={deadline.id}
-                  className={`border-slate-700 ${
-                    isPast ? 'opacity-60 bg-slate-800/50' : ''
-                  } ${isCompanySpecific ? 'bg-emerald-500/5 border-emerald-500/30' : 'bg-slate-800/50'}`}
+                  className={`border-gray-100 shadow-sm ${
+                    isPast ? 'opacity-60 bg-gray-50' : 'bg-white'
+                  } ${isCompanySpecific && !isPast ? 'border-l-4 border-l-[#066c3a]' : ''}`}
                   data-testid={`deadline-${deadline.id}`}
                 >
                   <CardContent className="p-4">
                     {/* Company-specific badge */}
                     {isCompanySpecific && !isPast && (
                       <div className="flex items-center gap-1.5 mb-2">
-                        <Building2 className="w-3 h-3 text-emerald-400" />
-                        <span className="text-emerald-400 text-xs font-medium">Your Company</span>
+                        <Building2 className="w-3 h-3 text-[#066c3a]" />
+                        <span className="text-[#066c3a] text-xs font-medium">Your Company</span>
                       </div>
                     )}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           {isPast ? (
-                            <CheckCircle2 className="w-4 h-4 text-slate-500" />
+                            <CheckCircle2 className="w-4 h-4 text-gray-400" />
                           ) : days < 14 ? (
-                            <AlertCircle className="w-4 h-4 text-red-400" />
+                            <AlertCircle className="w-4 h-4 text-red-500" />
                           ) : (
-                            <Clock className={`w-4 h-4 ${isCompanySpecific ? 'text-emerald-400' : 'text-cyan-400'}`} />
+                            <Clock className={`w-4 h-4 ${isCompanySpecific ? 'text-[#066c3a]' : 'text-teal-500'}`} />
                           )}
-                          <h3 className="text-white font-medium">{deadline.title}</h3>
+                          <h3 className="text-gray-800 font-medium">{deadline.title}</h3>
                         </div>
-                        <p className="text-slate-400 text-sm">
+                        <p className="text-gray-500 text-sm">
                           {new Date(deadline.due_date).toLocaleDateString('en-GB', {
                             day: 'numeric',
                             month: 'long',
@@ -191,7 +191,7 @@ const DeadlinesTab = () => {
                           })}
                         </p>
                         {deadline.description && (
-                          <p className="text-slate-500 text-xs mt-2">{deadline.description}</p>
+                          <p className="text-gray-400 text-xs mt-2">{deadline.description}</p>
                         )}
                       </div>
                       <Badge className={`${statusColor} border-0`}>
@@ -199,8 +199,8 @@ const DeadlinesTab = () => {
                       </Badge>
                     </div>
                     {deadline.hmrc_reference && (
-                      <div className="mt-3 pt-3 border-t border-slate-700">
-                        <Badge variant="outline" className="text-xs text-slate-400 border-slate-600">
+                      <div className="mt-3 pt-3 border-t border-gray-100">
+                        <Badge variant="outline" className="text-xs text-gray-500 border-gray-200">
                           {deadline.hmrc_reference}
                         </Badge>
                       </div>
