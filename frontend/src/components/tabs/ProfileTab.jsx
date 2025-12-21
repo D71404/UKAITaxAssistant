@@ -268,10 +268,10 @@ const ProfileTab = () => {
                 <div className="flex items-center gap-3">
                   <Users className="w-4 h-4 text-gray-400" />
                   <div>
-                    <p className="text-white text-sm">PAYE Employer</p>
+                    <p className="text-gray-800 text-sm">PAYE Employer</p>
                   </div>
                 </div>
-                <Badge className={profile.has_paye ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-600 text-slate-400'}>
+                <Badge className={profile.has_paye ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}>
                   {profile.has_paye ? 'Yes' : 'No'}
                 </Badge>
               </div>
@@ -280,11 +280,11 @@ const ProfileTab = () => {
         )}
 
         {/* Actions */}
-        <Card className="bg-slate-800/50 border-slate-700">
+        <Card className="bg-white border-gray-100 shadow-sm">
           <CardContent className="p-2">
             <Button
               variant="ghost"
-              className="w-full justify-between text-red-400 hover:text-red-300 hover:bg-red-500/10"
+              className="w-full justify-between text-red-500 hover:text-red-600 hover:bg-red-50"
               onClick={handleSignOut}
               disabled={signingOut}
               data-testid="sign-out-button"
