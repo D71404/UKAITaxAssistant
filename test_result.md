@@ -189,6 +189,24 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Chat interface with ElevenLabs voice support and text input fallback. Calls tax-whisper Edge Function."
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented Ruixen-styled prompt box with dark theme, transform options (Summarize, Correct Grammar, Compress), auto-resize textarea. Updated to teal gradient theme. Voice and file upload integrated into prompt box."
+
+  - task: "Main App - Dock Navigation"
+    implemented: true
+    working: true
+    file: "frontend/src/components/ui/dock.jsx, frontend/src/components/MainApp.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Initial dock.jsx had useRef initialization error causing blank page"
+      - working: true
+        agent: "main"
+        comment: "Fixed dock.jsx with corrected useRef pattern, installed framer-motion, updated MainApp.jsx to use new Dock API. App loads correctly with teal gradient theme visible on landing page."
 
   - task: "Main App - Deadlines Tab"
     implemented: true
