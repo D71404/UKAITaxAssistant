@@ -59,8 +59,13 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[#00723f] flex items-center justify-center animate-pulse">
+            <PoundSterling className="w-7 h-7 text-white" />
+          </div>
+          <div className="w-8 h-8 border-2 border-[#00723f] border-t-transparent rounded-full animate-spin" />
+        </div>
       </div>
     );
   }
