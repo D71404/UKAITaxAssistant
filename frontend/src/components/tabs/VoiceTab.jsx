@@ -1,25 +1,54 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useConversation } from '@elevenlabs/react';
+import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Mic,
-  MicOff,
   Volume2,
-  VolumeX,
   Phone,
   PhoneOff,
   Loader2,
   AlertCircle,
   PoundSterling,
+  Building2,
 } from 'lucide-react';
 
 const VoiceTab = () => {
   const [voiceFailed, setVoiceFailed] = useState(false);
   const [microphoneError, setMicrophoneError] = useState('');
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
 
   // ElevenLabs Agent ID
   const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID;
+
+  // Fetch user profile on mount
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+          
+          if (data && !error) {
+            setProfile(data);
+            console.log('Profile loaded for voice:', data.business_name);
+          }
+        }
+      } catch (err) {
+        console.error('Error loading profile for voice:', err);
+      } finally {
+        setProfileLoading(false);
+      }
+    };
+    
+    loadProfile();
+  }, []);
 
   // ElevenLabs Conversation Hook
   const conversation = useConversation({
@@ -43,7 +72,17 @@ const VoiceTab = () => {
   const isConnected = status === 'connected';
   const isConnecting = status === 'connecting';
 
-  // Start voice session
+  // Helper to get VAT period description
+  const getVatPeriodDescription = (staggerGroup) => {
+    const periods = {
+      'group1': 'March, June, September, December',
+      'group2': 'April, July, October, January',
+      'group3': 'May, August, November, February',
+    };
+    return staggerGroup ? periods[staggerGroup] || 'Unknown' : 'N/A';
+  };
+
+  // Start voice session with profile context
   const startVoiceSession = useCallback(async () => {
     if (!agentId) {
       setMicrophoneError('Voice assistant not configured');
@@ -65,8 +104,27 @@ const VoiceTab = () => {
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // Start ElevenLabs session
-      await conversation.startSession({ agentId });
+      // Build dynamic variables from profile data
+      const dynamicVariables = {
+        company_name: profile?.business_name || 'your company',
+        company_number: profile?.company_number || 'not registered',
+        sic_code: profile?.sic_codes?.join(', ') || profile?.primary_sic_code || 'general business',
+        vat_status: profile?.is_vat_registered ? 'VAT Registered' : 'Not VAT Registered',
+        vat_period: profile?.is_vat_registered ? getVatPeriodDescription(profile?.vat_stagger_group) : 'N/A',
+        incorporation_date: profile?.incorporation_date || 'unknown',
+        has_employees: profile?.has_paye ? 'Yes, has PAYE employees' : 'No employees (director only)',
+        accounts_due: profile?.accounts_next_due || 'unknown',
+        confirmation_due: profile?.confirmation_statement_next_due || 'unknown',
+        company_status: profile?.company_status || 'unknown',
+      };
+
+      console.log('Starting voice session with context:', dynamicVariables);
+      
+      // Start ElevenLabs session with dynamic variables
+      await conversation.startSession({ 
+        agentId,
+        dynamicVariables,
+      });
     } catch (error) {
       console.error('Voice error:', error);
       setVoiceFailed(true);
@@ -78,7 +136,7 @@ const VoiceTab = () => {
         setMicrophoneError(error.message || 'Could not start voice session');
       }
     }
-  }, [agentId, conversation]);
+  }, [agentId, conversation, profile]);
 
   const endVoiceSession = useCallback(async () => {
     try {
