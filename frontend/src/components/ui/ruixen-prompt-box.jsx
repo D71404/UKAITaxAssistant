@@ -22,24 +22,19 @@ export default function RuixenPromptBox({
   onClearFile,
   fileInputRef,
 }) {
-  const [selectedOption, setSelectedOption] = useState(null);
-
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
     minHeight: 60,
     maxHeight: 200,
   });
 
-  const currentOption = TRANSFORM_OPTIONS.find((o) => o.label === selectedOption);
-
   const handleSend = () => {
     if (onSend) {
-      onSend(selectedOption);
+      onSend();
     }
-    setSelectedOption(null);
     adjustHeight(true);
   };
 
-  const canSend = value?.trim() || selectedOption;
+  const canSend = value?.trim();
 
   return (
     <div className="w-full px-4 py-4">
