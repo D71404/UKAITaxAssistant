@@ -207,6 +207,19 @@ const VoiceTab = () => {
           </Card>
         )}
 
+        {/* Profile Context Badge */}
+        {!isConnected && !profileLoading && profile && (
+          <Card className="bg-emerald-500/10 border-emerald-500/30 mb-6 max-w-sm">
+            <CardContent className="p-3 flex items-center gap-3">
+              <Building2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-emerald-400 text-xs font-medium">Personalized for</p>
+                <p className="text-white text-sm truncate">{profile.business_name}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Main Action Button */}
         <Button
           onClick={isConnected ? endVoiceSession : startVoiceSession}
