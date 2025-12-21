@@ -1,0 +1,211 @@
+import React, { useState, useCallback } from 'react';
+import { useConversation } from '@elevenlabs/react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  Phone,
+  PhoneOff,
+  Loader2,
+  AlertCircle,
+  PoundSterling,
+} from 'lucide-react';
+
+const VoiceTab = () => {
+  const [voiceFailed, setVoiceFailed] = useState(false);
+  const [microphoneError, setMicrophoneError] = useState('');
+
+  // ElevenLabs Agent ID
+  const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID;
+
+  // ElevenLabs Conversation Hook
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log('Voice connected');
+      setMicrophoneError('');
+    },
+    onDisconnect: () => {
+      console.log('Voice disconnected');
+    },
+    onMessage: (message) => {
+      console.log('Voice message:', message);
+    },
+    onError: (error) => {
+      console.error('Voice error:', error);
+      setMicrophoneError(error.message || 'Voice connection error');
+    },
+  });
+
+  const { status, isSpeaking } = conversation;
+  const isConnected = status === 'connected';
+  const isConnecting = status === 'connecting';
+
+  // Start voice session
+  const startVoiceSession = useCallback(async () => {
+    if (!agentId) {
+      setMicrophoneError('Voice assistant not configured');
+      setVoiceFailed(true);
+      return;
+    }
+
+    setVoiceFailed(false);
+    setMicrophoneError('');
+
+    try {
+      // Check for microphone support
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setVoiceFailed(true);
+        setMicrophoneError('Your browser does not support audio input');
+        return;
+      }
+
+      // Request microphone permission
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Start ElevenLabs session
+      await conversation.startSession({ agentId });
+    } catch (error) {
+      console.error('Voice error:', error);
+      setVoiceFailed(true);
+      if (error.name === 'NotAllowedError') {
+        setMicrophoneError('Microphone access denied. Please enable it in your browser settings.');
+      } else if (error.name === 'NotFoundError') {
+        setMicrophoneError('No microphone found. Please connect a microphone.');
+      } else {
+        setMicrophoneError(error.message || 'Could not start voice session');
+      }
+    }
+  }, [agentId, conversation]);
+
+  const endVoiceSession = useCallback(async () => {
+    try {
+      await conversation.endSession();
+    } catch (error) {
+      console.error('End session error:', error);
+    }
+  }, [conversation]);
+
+  return (
+    <div className="flex flex-col h-full" data-testid="voice-tab">
+      {/* Header */}
+      <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700 p-4 sticky top-0 z-10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-400 to-pink-500 flex items-center justify-center">
+            <Mic className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-white">AI Voice Assistant</h1>
+            <p className="text-xs text-slate-400">Talk to your UK tax advisor</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col items-center justify-center p-6">
+        {/* Voice Status Display */}
+        <div className="text-center mb-8">
+          {isConnected ? (
+            <>
+              <div className={`w-32 h-32 rounded-full bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center mx-auto mb-6 ${isSpeaking ? 'animate-pulse' : ''}`}>
+                {isSpeaking ? (
+                  <Volume2 className="w-16 h-16 text-white animate-bounce" />
+                ) : (
+                  <Mic className="w-16 h-16 text-white" />
+                )}
+              </div>
+              <h2 className="text-xl font-semibold text-white mb-2">
+                {isSpeaking ? 'Assistant Speaking...' : 'Listening...'}
+              </h2>
+              <p className="text-slate-400">
+                {isSpeaking ? 'Please wait for the response' : 'Speak now to ask your question'}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="w-32 h-32 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-6 border-2 border-slate-700">
+                <PoundSterling className="w-16 h-16 text-slate-500" />
+              </div>
+              <h2 className="text-xl font-semibold text-white mb-2">Voice Assistant</h2>
+              <p className="text-slate-400 mb-4">
+                Get instant answers about UK taxes, HMRC rules, and deadlines
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* Error Message */}
+        {microphoneError && (
+          <Card className="bg-red-500/10 border-red-500/30 mb-6 max-w-sm">
+            <CardContent className="p-4 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-red-400 text-sm font-medium">Microphone Error</p>
+                <p className="text-red-300/80 text-xs mt-1">{microphoneError}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Main Action Button */}
+        <Button
+          onClick={isConnected ? endVoiceSession : startVoiceSession}
+          disabled={isConnecting}
+          size="lg"
+          className={`rounded-full h-20 w-20 ${
+            isConnected
+              ? 'bg-red-500 hover:bg-red-600'
+              : 'bg-gradient-to-br from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600'
+          }`}
+          data-testid="voice-action-button"
+        >
+          {isConnecting ? (
+            <Loader2 className="w-10 h-10 animate-spin" />
+          ) : isConnected ? (
+            <PhoneOff className="w-10 h-10" />
+          ) : (
+            <Phone className="w-10 h-10" />
+          )}
+        </Button>
+
+        <p className="text-slate-500 text-sm mt-4">
+          {isConnecting
+            ? 'Connecting...'
+            : isConnected
+            ? 'Tap to end call'
+            : 'Tap to start voice call'}
+        </p>
+
+        {/* Example Questions */}
+        {!isConnected && !isConnecting && (
+          <div className="mt-8 w-full max-w-sm">
+            <p className="text-slate-500 text-xs uppercase tracking-wide mb-3 text-center">
+              Try asking about
+            </p>
+            <div className="space-y-2">
+              {[
+                'Corporation tax deadlines',
+                'Claiming business expenses',
+                'VAT registration thresholds',
+                'Self-assessment filing dates',
+              ].map((example) => (
+                <Card
+                  key={example}
+                  className="bg-slate-800/50 border-slate-700"
+                >
+                  <CardContent className="p-3">
+                    <p className="text-slate-300 text-sm">"{example}"</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default VoiceTab;
