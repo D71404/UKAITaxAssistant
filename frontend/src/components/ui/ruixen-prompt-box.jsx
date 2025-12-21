@@ -180,31 +180,6 @@ export default function RuixenPromptBox({
             </button>
           </div>
         </div>
-
-        {/* Transform Options */}
-        <div className="flex flex-wrap gap-2 justify-start">
-          {TRANSFORM_OPTIONS.map(({ label, icon: Icon, color }) => {
-            const isSelected = label === selectedOption;
-            return (
-              <button
-                key={label}
-                type="button"
-                onClick={() =>
-                  setSelectedOption(isSelected ? null : label)
-                }
-                className={cn(
-                  "flex items-center gap-2 px-3 py-1.5 text-xs rounded-full border transition-all",
-                  isSelected
-                    ? "bg-teal-100 border-teal-400 text-teal-700"
-                    : "bg-transparent border-gray-200 text-gray-500 hover:bg-gray-100 hover:border-gray-300"
-                )}
-              >
-                <Icon className={cn("w-4 h-4", color)} />
-                <span className="whitespace-nowrap">{label}</span>
-              </button>
-            );
-          })}
-        </div>
       </div>
     </div>
   );
