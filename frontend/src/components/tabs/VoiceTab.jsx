@@ -3,14 +3,14 @@ import { useConversation } from '@elevenlabs/react';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import VoicePoweredOrb from '@/components/ui/voice-powered-orb';
 import {
   Mic,
-  Volume2,
+  MicOff,
   Phone,
   PhoneOff,
   Loader2,
   AlertCircle,
-  PoundSterling,
   Building2,
 } from 'lucide-react';
 
@@ -19,6 +19,7 @@ const VoiceTab = () => {
   const [microphoneError, setMicrophoneError] = useState('');
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [voiceDetected, setVoiceDetected] = useState(false);
 
   // ElevenLabs Agent ID
   const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID;
@@ -37,7 +38,6 @@ const VoiceTab = () => {
           
           if (data && !error) {
             setProfile(data);
-            console.log('Profile loaded for voice:', data.business_name);
           }
         }
       } catch (err) {
@@ -94,17 +94,14 @@ const VoiceTab = () => {
     setMicrophoneError('');
 
     try {
-      // Check for microphone support
       if (!navigator.mediaDevices?.getUserMedia) {
         setVoiceFailed(true);
         setMicrophoneError('Your browser does not support audio input');
         return;
       }
 
-      // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // Build dynamic variables from profile data
       const dynamicVariables = {
         company_name: profile?.business_name || 'your company',
         company_number: profile?.company_number || 'not registered',
@@ -118,9 +115,6 @@ const VoiceTab = () => {
         company_status: profile?.company_status || 'unknown',
       };
 
-      console.log('Starting voice session with context:', dynamicVariables);
-      
-      // Start ElevenLabs session with dynamic variables
       await conversation.startSession({ 
         agentId,
         dynamicVariables,
@@ -147,9 +141,9 @@ const VoiceTab = () => {
   }, [conversation]);
 
   return (
-    <div className="flex flex-col h-full bg-white" data-testid="voice-tab">
+    <div className="flex flex-col h-full bg-gray-50" data-testid="voice-tab">
       {/* Header - Teal Gradient */}
-      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 pb-8 rounded-b-3xl shadow-lg">
+      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 rounded-b-3xl shadow-lg">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
             <Mic className="w-7 h-7 text-white" />
@@ -162,20 +156,40 @@ const VoiceTab = () => {
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 bg-gray-50">
-        {/* Voice Status Display */}
-        <div className="text-center mb-8">
+      <div className="flex-1 flex flex-col items-center justify-center p-6">
+        {/* Voice Powered Orb */}
+        <div className="w-64 h-64 mb-6 relative">
+          <VoicePoweredOrb
+            enableVoiceControl={isConnected}
+            className="rounded-full overflow-hidden"
+            onVoiceDetected={setVoiceDetected}
+            hue={180}
+          />
+          
+          {/* Status overlay */}
+          {isConnected && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="text-center">
+                {isSpeaking ? (
+                  <p className="text-white text-sm font-medium bg-black/30 px-3 py-1 rounded-full backdrop-blur-sm">
+                    Speaking...
+                  </p>
+                ) : voiceDetected ? (
+                  <p className="text-white text-sm font-medium bg-black/30 px-3 py-1 rounded-full backdrop-blur-sm">
+                    Listening...
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Status Text */}
+        <div className="text-center mb-6">
           {isConnected ? (
             <>
-              <div className={`w-32 h-32 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center mx-auto mb-6 shadow-lg ${isSpeaking ? 'animate-pulse' : ''}`}>
-                {isSpeaking ? (
-                  <Volume2 className="w-16 h-16 text-white animate-bounce" />
-                ) : (
-                  <Mic className="w-16 h-16 text-white" />
-                )}
-              </div>
               <h2 className="text-xl font-semibold text-gray-800 mb-2">
-                {isSpeaking ? 'Assistant Speaking...' : 'Listening...'}
+                {isSpeaking ? 'Assistant Speaking' : 'Listening to you'}
               </h2>
               <p className="text-gray-500">
                 {isSpeaking ? 'Please wait for the response' : 'Speak now to ask your question'}
@@ -183,11 +197,8 @@ const VoiceTab = () => {
             </>
           ) : (
             <>
-              <div className="w-32 h-32 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-6 border-2 border-gray-200">
-                <PoundSterling className="w-16 h-16 text-teal-500" />
-              </div>
               <h2 className="text-xl font-semibold text-gray-800 mb-2">Voice Assistant</h2>
-              <p className="text-gray-500 mb-4">
+              <p className="text-gray-500">
                 Get instant answers about UK taxes, HMRC rules, and deadlines
               </p>
             </>
@@ -225,7 +236,7 @@ const VoiceTab = () => {
           onClick={isConnected ? endVoiceSession : startVoiceSession}
           disabled={isConnecting}
           size="lg"
-          className={`rounded-full h-20 w-20 shadow-lg ${
+          className={`rounded-full h-16 px-8 shadow-lg transition-all ${
             isConnected
               ? 'bg-red-500 hover:bg-red-600'
               : 'bg-[#1e6fb8] hover:bg-[#1a5fa0]'
@@ -233,21 +244,22 @@ const VoiceTab = () => {
           data-testid="voice-action-button"
         >
           {isConnecting ? (
-            <Loader2 className="w-10 h-10 animate-spin text-white" />
+            <>
+              <Loader2 className="w-5 h-5 animate-spin mr-2" />
+              Connecting...
+            </>
           ) : isConnected ? (
-            <PhoneOff className="w-10 h-10 text-white" />
+            <>
+              <PhoneOff className="w-5 h-5 mr-2" />
+              End Call
+            </>
           ) : (
-            <Phone className="w-10 h-10 text-white" />
+            <>
+              <Phone className="w-5 h-5 mr-2" />
+              Start Voice Call
+            </>
           )}
         </Button>
-
-        <p className="text-gray-500 text-sm mt-4">
-          {isConnecting
-            ? 'Connecting...'
-            : isConnected
-            ? 'Tap to end call'
-            : 'Tap to start voice call'}
-        </p>
 
         {/* Example Questions */}
         {!isConnected && !isConnecting && (
@@ -255,19 +267,19 @@ const VoiceTab = () => {
             <p className="text-gray-400 text-xs uppercase tracking-wide mb-3 text-center">
               Try asking about
             </p>
-            <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2">
               {[
-                'Corporation tax deadlines',
-                'Claiming business expenses',
-                'VAT registration thresholds',
-                'Self-assessment filing dates',
+                'Tax deadlines',
+                'Expenses',
+                'VAT rules',
+                'Corporation tax',
               ].map((example) => (
                 <Card
                   key={example}
                   className="bg-white border-gray-100 shadow-sm"
                 >
-                  <CardContent className="p-3">
-                    <p className="text-gray-600 text-sm">&ldquo;{example}&rdquo;</p>
+                  <CardContent className="p-3 text-center">
+                    <p className="text-gray-600 text-sm">{example}</p>
                   </CardContent>
                 </Card>
               ))}
