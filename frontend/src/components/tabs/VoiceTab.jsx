@@ -147,37 +147,37 @@ const VoiceTab = () => {
   }, [conversation]);
 
   return (
-    <div className="flex flex-col h-full" data-testid="voice-tab">
-      {/* Header */}
-      <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700 p-4 sticky top-0 z-10">
+    <div className="flex flex-col h-full bg-white" data-testid="voice-tab">
+      {/* Header - Teal Gradient */}
+      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 pb-8 rounded-b-3xl shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-400 to-pink-500 flex items-center justify-center">
-            <Mic className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <Mic className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white">AI Voice Assistant</h1>
-            <p className="text-xs text-slate-400">Talk to your UK tax advisor</p>
+            <h1 className="text-xl font-bold text-white">AI Voice Assistant</h1>
+            <p className="text-sm text-white/80">Talk to your UK tax advisor</p>
           </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 bg-gray-50">
         {/* Voice Status Display */}
         <div className="text-center mb-8">
           {isConnected ? (
             <>
-              <div className={`w-32 h-32 rounded-full bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center mx-auto mb-6 ${isSpeaking ? 'animate-pulse' : ''}`}>
+              <div className={`w-32 h-32 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center mx-auto mb-6 shadow-lg ${isSpeaking ? 'animate-pulse' : ''}`}>
                 {isSpeaking ? (
                   <Volume2 className="w-16 h-16 text-white animate-bounce" />
                 ) : (
                   <Mic className="w-16 h-16 text-white" />
                 )}
               </div>
-              <h2 className="text-xl font-semibold text-white mb-2">
+              <h2 className="text-xl font-semibold text-gray-800 mb-2">
                 {isSpeaking ? 'Assistant Speaking...' : 'Listening...'}
               </h2>
-              <p className="text-slate-400">
+              <p className="text-gray-500">
                 {isSpeaking ? 'Please wait for the response' : 'Speak now to ask your question'}
               </p>
             </>
