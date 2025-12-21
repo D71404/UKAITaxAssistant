@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useConversation } from '@elevenlabs/react';
 import { supabase, api } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -13,16 +14,27 @@ import {
   PhoneOff,
   Loader2,
   MessageSquare,
-  Bot,
-  User,
+  Paperclip,
 } from 'lucide-react';
 
 const ChatTab = () => {
+  const location = useLocation();
+  const fileInputRef = useRef(null);
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [voiceFailed, setVoiceFailed] = useState(false);
   const [microphoneError, setMicrophoneError] = useState('');
+  const [uploadedFile, setUploadedFile] = useState(null);
+
+  // Handle prefilled message from navigation state
+  useEffect(() => {
+    if (location.state?.prefillMessage) {
+      setInputText(location.state.prefillMessage);
+      // Clear the state so it doesn't persist on refresh
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   // ElevenLabs Agent ID
   const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID;
