@@ -191,19 +191,19 @@ const ProfileTab = () => {
 
         {/* Filing Deadlines */}
         {profile && (profile.accounts_next_due || profile.confirmation_statement_next_due) && (
-          <Card className="bg-slate-800/50 border-slate-700">
+          <Card className="bg-white border-gray-100 shadow-sm">
             <CardContent className="p-4 space-y-4">
-              <h3 className="text-white font-medium flex items-center gap-2">
-                <Clock className="w-4 h-4 text-amber-400" />
+              <h3 className="text-gray-800 font-medium flex items-center gap-2">
+                <Clock className="w-4 h-4 text-amber-500" />
                 Filing Deadlines
               </h3>
 
               {profile.accounts_next_due && (
                 <div className="flex items-start gap-3">
-                  <FileText className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <FileText className="w-4 h-4 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-500 text-xs">Next Accounts Due</p>
-                    <p className="text-white text-sm">
+                    <p className="text-gray-400 text-xs">Next Accounts Due</p>
+                    <p className="text-gray-800 text-sm">
                       {new Date(profile.accounts_next_due).toLocaleDateString('en-GB', {
                         day: 'numeric',
                         month: 'long',
@@ -216,10 +216,10 @@ const ProfileTab = () => {
 
               {profile.confirmation_statement_next_due && (
                 <div className="flex items-start gap-3">
-                  <FileText className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <FileText className="w-4 h-4 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-500 text-xs">Confirmation Statement Due</p>
-                    <p className="text-white text-sm">
+                    <p className="text-gray-400 text-xs">Confirmation Statement Due</p>
+                    <p className="text-gray-800 text-sm">
                       {new Date(profile.confirmation_statement_next_due).toLocaleDateString('en-GB', {
                         day: 'numeric',
                         month: 'long',
@@ -235,18 +235,18 @@ const ProfileTab = () => {
 
         {/* Tax Settings */}
         {profile && (
-          <Card className="bg-slate-800/50 border-slate-700">
+          <Card className="bg-white border-gray-100 shadow-sm">
             <CardContent className="p-4 space-y-4">
-              <h3 className="text-white font-medium">Tax Settings</h3>
+              <h3 className="text-gray-800 font-medium">Tax Settings</h3>
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Receipt className="w-4 h-4 text-slate-500" />
+                  <Receipt className="w-4 h-4 text-gray-400" />
                   <div>
-                    <p className="text-white text-sm">VAT Registered</p>
+                    <p className="text-gray-800 text-sm">VAT Registered</p>
                   </div>
                 </div>
-                <Badge className={profile.is_vat_registered ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-600 text-slate-400'}>
+                <Badge className={profile.is_vat_registered ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}>
                   {profile.is_vat_registered ? 'Yes' : 'No'}
                 </Badge>
               </div>
@@ -254,8 +254,8 @@ const ProfileTab = () => {
               {profile.is_vat_registered && profile.vat_stagger_group && (
                 <div className="flex items-center justify-between pl-7">
                   <div>
-                    <p className="text-slate-400 text-xs">VAT Period</p>
-                    <p className="text-white text-sm">
+                    <p className="text-gray-400 text-xs">VAT Period</p>
+                    <p className="text-gray-800 text-sm">
                       {profile.vat_stagger_group === 'group1' && 'Mar / Jun / Sep / Dec'}
                       {profile.vat_stagger_group === 'group2' && 'Apr / Jul / Oct / Jan'}
                       {profile.vat_stagger_group === 'group3' && 'May / Aug / Nov / Feb'}
@@ -266,7 +266,7 @@ const ProfileTab = () => {
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Users className="w-4 h-4 text-slate-500" />
+                  <Users className="w-4 h-4 text-gray-400" />
                   <div>
                     <p className="text-white text-sm">PAYE Employer</p>
                   </div>
