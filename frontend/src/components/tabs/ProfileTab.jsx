@@ -118,26 +118,26 @@ const ProfileTab = () => {
           <Card className="bg-white border-gray-100 shadow-sm">
             <CardContent className="p-4 space-y-4">
               <h3 className="text-gray-800 font-medium flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-emerald-400" />
+                <Building2 className="w-4 h-4 text-teal-500" />
                 Company Details
               </h3>
 
               {profile.company_number && (
                 <div className="flex items-start gap-3">
-                  <Hash className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <Hash className="w-4 h-4 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-500 text-xs">Company Number</p>
-                    <p className="text-white text-sm">{profile.company_number}</p>
+                    <p className="text-gray-400 text-xs">Company Number</p>
+                    <p className="text-gray-800 text-sm">{profile.company_number}</p>
                   </div>
                 </div>
               )}
 
               {profile.company_status && (
                 <div className="flex items-start gap-3">
-                  <CheckCircle className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <CheckCircle className="w-4 h-4 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-500 text-xs">Status</p>
-                    <Badge className={profile.company_status === 'active' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}>
+                    <p className="text-gray-400 text-xs">Status</p>
+                    <Badge className={profile.company_status === 'active' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}>
                       {profile.company_status.charAt(0).toUpperCase() + profile.company_status.slice(1)}
                     </Badge>
                   </div>
@@ -146,20 +146,20 @@ const ProfileTab = () => {
 
               {profile.registered_address && (
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-500 text-xs">Registered Address</p>
-                    <p className="text-white text-sm">{profile.registered_address}</p>
+                    <p className="text-gray-400 text-xs">Registered Address</p>
+                    <p className="text-gray-800 text-sm">{profile.registered_address}</p>
                   </div>
                 </div>
               )}
 
               {profile.incorporation_date && (
                 <div className="flex items-start gap-3">
-                  <Calendar className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <Calendar className="w-4 h-4 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-500 text-xs">Incorporation Date</p>
-                    <p className="text-white text-sm">
+                    <p className="text-gray-400 text-xs">Incorporation Date</p>
+                    <p className="text-gray-800 text-sm">
                       {new Date(profile.incorporation_date).toLocaleDateString('en-GB', {
                         day: 'numeric',
                         month: 'long',
@@ -172,12 +172,12 @@ const ProfileTab = () => {
 
               {(profile.sic_codes?.length > 0 || profile.primary_sic_code) && (
                 <div className="flex items-start gap-3">
-                  <Briefcase className="w-4 h-4 text-slate-500 mt-0.5" />
+                  <Briefcase className="w-4 h-4 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-slate-500 text-xs">
+                    <p className="text-gray-400 text-xs">
                       SIC Code{profile.sic_codes?.length > 1 ? 's' : ''}
                     </p>
-                    <p className="text-white text-sm">
+                    <p className="text-gray-800 text-sm">
                       {profile.sic_codes?.length > 0 
                         ? profile.sic_codes.join(', ') 
                         : profile.primary_sic_code}
