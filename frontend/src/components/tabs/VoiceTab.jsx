@@ -228,20 +228,20 @@ const VoiceTab = () => {
           className={`rounded-full h-20 w-20 shadow-lg ${
             isConnected
               ? 'bg-red-500 hover:bg-red-600'
-              : 'bg-gradient-to-br from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600'
+              : 'bg-[#1e6fb8] hover:bg-[#1a5fa0]'
           }`}
           data-testid="voice-action-button"
         >
           {isConnecting ? (
-            <Loader2 className="w-10 h-10 animate-spin" />
+            <Loader2 className="w-10 h-10 animate-spin text-white" />
           ) : isConnected ? (
-            <PhoneOff className="w-10 h-10" />
+            <PhoneOff className="w-10 h-10 text-white" />
           ) : (
-            <Phone className="w-10 h-10" />
+            <Phone className="w-10 h-10 text-white" />
           )}
         </Button>
 
-        <p className="text-slate-500 text-sm mt-4">
+        <p className="text-gray-500 text-sm mt-4">
           {isConnecting
             ? 'Connecting...'
             : isConnected
@@ -252,7 +252,7 @@ const VoiceTab = () => {
         {/* Example Questions */}
         {!isConnected && !isConnecting && (
           <div className="mt-8 w-full max-w-sm">
-            <p className="text-slate-500 text-xs uppercase tracking-wide mb-3 text-center">
+            <p className="text-gray-400 text-xs uppercase tracking-wide mb-3 text-center">
               Try asking about
             </p>
             <div className="space-y-2">
@@ -264,10 +264,10 @@ const VoiceTab = () => {
               ].map((example) => (
                 <Card
                   key={example}
-                  className="bg-slate-800/50 border-slate-700"
+                  className="bg-white border-gray-100 shadow-sm"
                 >
                   <CardContent className="p-3">
-                    <p className="text-slate-300 text-sm">&ldquo;{example}&rdquo;</p>
+                    <p className="text-gray-600 text-sm">&ldquo;{example}&rdquo;</p>
                   </CardContent>
                 </Card>
               ))}
