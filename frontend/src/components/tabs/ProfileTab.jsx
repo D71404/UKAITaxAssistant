@@ -70,41 +70,41 @@ const ProfileTab = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+      <div className="flex items-center justify-center h-full bg-gray-50">
+        <Loader2 className="w-8 h-8 text-teal-500 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-full" data-testid="profile-tab">
-      {/* Header */}
-      <div className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-700 p-4 sticky top-0 z-10">
+    <div className="flex flex-col h-full bg-white" data-testid="profile-tab">
+      {/* Header - Teal Gradient */}
+      <div className="bg-gradient-to-br from-teal-400 via-teal-500 to-teal-600 p-6 pb-8 rounded-b-3xl shadow-lg">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
-            <User className="w-6 h-6 text-purple-400" />
+          <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <User className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white">Profile</h1>
-            <p className="text-xs text-slate-400">Manage your account</p>
+            <h1 className="text-xl font-bold text-white">Profile</h1>
+            <p className="text-sm text-white/80">Manage your account</p>
           </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
         {/* User Info */}
-        <Card className="bg-slate-800/50 border-slate-700">
+        <Card className="bg-white border-gray-100 shadow-sm">
           <CardContent className="p-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center">
                 <span className="text-2xl font-bold text-white">
                   {user?.email?.[0]?.toUpperCase() || 'U'}
                 </span>
               </div>
               <div className="flex-1">
-                <h2 className="text-white font-medium">{profile?.business_name || 'Your Business'}</h2>
-                <p className="text-slate-400 text-sm flex items-center gap-1">
+                <h2 className="text-gray-800 font-medium">{profile?.business_name || 'Your Business'}</h2>
+                <p className="text-gray-500 text-sm flex items-center gap-1">
                   <Mail className="w-3 h-3" />
                   {user?.email}
                 </p>
@@ -115,9 +115,9 @@ const ProfileTab = () => {
 
         {/* Company Details */}
         {profile && (
-          <Card className="bg-slate-800/50 border-slate-700">
+          <Card className="bg-white border-gray-100 shadow-sm">
             <CardContent className="p-4 space-y-4">
-              <h3 className="text-white font-medium flex items-center gap-2">
+              <h3 className="text-gray-800 font-medium flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-emerald-400" />
                 Company Details
               </h3>
