@@ -13,20 +13,32 @@ serve(async (req) => {
   }
 
   try {
-    // 1. Parse the incoming JSON from ElevenLabs
-    const { text_input, profile_id } = await req.json();
+    // 1. Parse and LOG the incoming JSON (Critical for debugging)
+    const body = await req.json();
+    console.log("INCOMING REQUEST BODY:", JSON.stringify(body));
 
-    if (!text_input || !profile_id) {
-      throw new Error("Missing text_input or profile_id");
+    // 2. Flexible Extraction: Check for multiple common field names
+    const text_input = body.text_input || body.message || body.query || body.content || body.text;
+    
+    // Fallback: If no profile_id is sent, use a placeholder or handle explicitly
+    const profile_id = body.profile_id || body.user_id || body.userId;
+
+    if (!text_input) {
+      console.error("Missing text input. Body received:", body);
+      throw new Error(`Missing text input. I received keys: ${Object.keys(body).join(", ")}`);
+    }
+    
+    if (!profile_id) {
+       console.error("Missing profile_id. Body received:", body);
+       throw new Error("Missing profile_id. Please ensure the user is logged in or an ID is passed.");
     }
 
-    // 2. Setup Supabase Client
+    // 3. Setup Supabase Client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // 3. Basic Extraction Logic (Regex)
-    // We extract the number for 'amount' and guess the category based on keywords.
+    // 4. Extraction Logic
     let amount = 0;
     let category = "General";
     let merchant = "Unknown";
@@ -50,7 +62,7 @@ serve(async (req) => {
       merchant = "Transport";
     }
 
-    // 4. Insert into the Database
+    // 5. Insert into the Database
     const { data, error } = await supabase
       .from('expenses')
       .insert([
@@ -66,19 +78,22 @@ serve(async (req) => {
       ])
       .select();
 
-    if (error) throw error;
+    if (error) {
+        console.error("Supabase Insert Error:", error);
+        throw error;
+    }
 
-    // 5. Return a spoken response for the AI
+    // 6. Success Response
     const responseText = `I have logged that expense. £${amount} for ${category} has been saved to your dashboard.`;
 
-    return new Response(JSON.stringify({ message: responseText }), {
+    return new Response(JSON.stringify({ message: responseText, success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
   } catch (error) {
+    console.error("Function Error:", error.message);
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
