@@ -62,18 +62,18 @@ serve(async (req) => {
       merchant = "Transport";
     }
 
-    // 5. Insert into the Database
+    // 5. Insert into the Database (matching existing schema)
     const { data, error } = await supabase
       .from('expenses')
       .insert([
         {
           user_id: profile_id,
-          profile_id: profile_id,
           description: text_input,
-          amount: amount,
+          amount_gross: amount,
           category: category,
-          date: new Date().toISOString().split('T')[0], // Format as YYYY-MM-DD for DATE column
-          tax_deductible_status: true
+          merchant_name: merchant,
+          date: new Date().toISOString().split('T')[0],
+          is_deductible: true
         }
       ])
       .select();
