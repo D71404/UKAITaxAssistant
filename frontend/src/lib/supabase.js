@@ -142,4 +142,28 @@ export const api = {
     if (error) throw error;
     return data;
   },
+
+  // Save Chat Message to History
+  async saveChatMessage(userId, role, content) {
+    if (!supabase) throw new Error('Supabase not configured');
+    const { data, error } = await supabase
+      .from('chat_history')
+      .insert([{ user_id: userId, role, content }]);
+    if (error) {
+      console.error('Failed to save chat:', error);
+      // Don't throw - chat saving is non-critical
+      return null;
+    }
+    return data;
+  },
+
+  // Process Expense (Edge Function)
+  async processExpense(textInput, profileId) {
+    if (!supabase) throw new Error('Supabase not configured');
+    const { data, error } = await supabase.functions.invoke('process-expense', {
+      body: { text_input: textInput, profile_id: profileId },
+    });
+    if (error) throw error;
+    return data;
+  },
 };
