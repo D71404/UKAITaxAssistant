@@ -168,8 +168,8 @@ export const api = {
     return data;
   },
 
-  // Get Expenses Summary (Edge Function)
-  async getExpenses(profileId, options = {}) {
+  // Get Expenses Summary from Edge Function (with totals & categories)
+  async getExpensesSummary(profileId, options = {}) {
     if (!supabase) throw new Error('Supabase not configured');
     if (!profileId) throw new Error('User not authenticated');
     const { data, error } = await supabase.functions.invoke('get-expenses', {
