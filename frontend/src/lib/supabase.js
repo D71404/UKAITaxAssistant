@@ -160,8 +160,25 @@ export const api = {
   // Process Expense (Edge Function)
   async processExpense(textInput, profileId) {
     if (!supabase) throw new Error('Supabase not configured');
+    if (!profileId) throw new Error('User not authenticated');
     const { data, error } = await supabase.functions.invoke('process-expense', {
       body: { text_input: textInput, profile_id: profileId },
+    });
+    if (error) throw error;
+    return data;
+  },
+
+  // Get Expenses Summary (Edge Function)
+  async getExpenses(profileId, options = {}) {
+    if (!supabase) throw new Error('Supabase not configured');
+    if (!profileId) throw new Error('User not authenticated');
+    const { data, error } = await supabase.functions.invoke('get-expenses', {
+      body: { 
+        profile_id: profileId,
+        category: options.category,
+        date_from: options.dateFrom,
+        date_to: options.dateTo,
+      },
     });
     if (error) throw error;
     return data;
