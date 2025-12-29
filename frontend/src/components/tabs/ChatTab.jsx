@@ -125,18 +125,49 @@ const ChatTab = () => {
     addMessage('user', userMessage);
     setIsLoading(true);
 
+    // Save user message to chat history
+    if (userId) {
+      api.saveChatMessage(userId, 'user', userMessage);
+    }
+
+    // Check if message contains expense (amount mentioned)
+    const expenseMatch = userMessage.match(/[£$]\s*(\d+(?:\.\d{2})?)|(\d+(?:\.\d{2})?)\s*(?:pounds?|quid)/i);
+    
     // Clear uploaded file reference after sending
     if (uploadedFile) {
       setUploadedFile(null);
     }
 
     try {
-      // Call the Edge Function
-      const response = await api.askAccountant(userMessage, 'demo-profile-id');
-      addMessage('assistant', response.answer);
+      // If expense detected, process it first
+      if (expenseMatch && userId) {
+        try {
+          const expenseResult = await api.processExpense(userMessage, userId);
+          console.log('💰 Expense logged:', expenseResult);
+        } catch (expenseError) {
+          console.error('Expense logging failed:', expenseError);
+        }
+      }
+
+      // Call the Edge Function for AI response
+      const response = await api.askAccountant(userMessage, userId || 'demo-profile-id');
+      const assistantMessage = response.answer;
+      
+      addMessage('assistant', assistantMessage);
+
+      // Save assistant message to chat history
+      if (userId) {
+        api.saveChatMessage(userId, 'assistant', assistantMessage);
+      }
     } catch (error) {
       console.error('Chat error:', error);
-      addMessage('assistant', 'Sorry, I encountered an error. Please try again.');
+      const errorMessage = 'Sorry, I encountered an error. Please try again.';
+      addMessage('assistant', errorMessage);
+      
+      // Save error message to chat history
+      if (userId) {
+        api.saveChatMessage(userId, 'assistant', errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }
