@@ -20,6 +20,18 @@ const ChatTab = () => {
   const [voiceFailed, setVoiceFailed] = useState(false);
   const [microphoneError, setMicrophoneError] = useState('');
   const [uploadedFile, setUploadedFile] = useState(null);
+  const [userId, setUserId] = useState(null);
+
+  // Fetch current user on mount
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUserId(user.id);
+      }
+    };
+    fetchUser();
+  }, []);
 
   // Handle prefilled message from navigation state
   useEffect(() => {
