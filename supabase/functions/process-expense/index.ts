@@ -72,7 +72,6 @@ serve(async (req) => {
           amount_gross: amount,
           category: category,
           merchant_name: merchant,
-          date: new Date().toISOString().split('T')[0],
           is_deductible: true
         }
       ])
