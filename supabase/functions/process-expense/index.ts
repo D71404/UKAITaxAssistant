@@ -68,12 +68,12 @@ serve(async (req) => {
       .insert([
         {
           user_id: profile_id,
+          profile_id: profile_id,
           description: text_input,
-          amount_gross: amount,
+          amount: amount,
           category: category,
-          merchant_name: merchant,
-          is_deductible: true,
-          date: new Date().toISOString()
+          date: new Date().toISOString().split('T')[0], // Format as YYYY-MM-DD for DATE column
+          tax_deductible_status: true
         }
       ])
       .select();
