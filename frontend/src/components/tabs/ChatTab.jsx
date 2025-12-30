@@ -249,7 +249,12 @@ const ChatTab = () => {
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
-        {messages.length === 0 ? (
+        {isLoadingHistory ? (
+          <div className="flex flex-col items-center justify-center h-full">
+            <Loader2 className="w-8 h-8 animate-spin text-[#00723f] mb-2" />
+            <p className="text-gray-500 text-sm">Loading chat history...</p>
+          </div>
+        ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center px-6">
             <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-teal-100 to-teal-200 flex items-center justify-center mb-6 border border-[#00723f]/20">
               <MessageSquare className="w-10 h-10 text-[#00723f]" />
@@ -276,22 +281,26 @@ const ChatTab = () => {
             </div>
           </div>
         ) : (
-          messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
+          <>
+            {messages.map((msg, idx) => (
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${
-                  msg.role === 'user'
-                    ? 'bg-gradient-to-r from-[#00723f] to-emerald-500 text-white rounded-br-md'
-                    : 'bg-white text-gray-800 rounded-bl-md border border-gray-200'
-                }`}
+                key={idx}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
-                <p className="text-sm leading-relaxed">{msg.content}</p>
+                <div
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${
+                    msg.role === 'user'
+                      ? 'bg-gradient-to-r from-[#00723f] to-emerald-500 text-white rounded-br-md'
+                      : 'bg-white text-gray-800 rounded-bl-md border border-gray-200'
+                  }`}
+                >
+                  <p className="text-sm leading-relaxed">{msg.content}</p>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+            {/* Scroll anchor */}
+            <div ref={messagesEndRef} />
+          </>
         )}
 
         {isLoading && (
