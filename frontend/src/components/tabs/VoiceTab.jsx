@@ -83,13 +83,20 @@ const VoiceTab = () => {
 
   // Start voice session with profile context
   const startVoiceSession = useCallback(async () => {
+    console.log("=== VOICE SESSION START ===");
+    console.log("🎯 Agent ID:", agentId);
+    console.log("👤 Current User ID:", userId);
+    console.log("📋 Profile loaded:", !!profile);
+    
     if (!agentId) {
+      console.error("❌ Agent ID missing");
       setMicrophoneError('Voice assistant not configured');
       setVoiceFailed(true);
       return;
     }
 
     if (!userId) {
+      console.error("❌ User ID missing - cannot start voice session");
       setMicrophoneError('User not authenticated. Please refresh the page.');
       setVoiceFailed(true);
       return;
@@ -106,6 +113,7 @@ const VoiceTab = () => {
       }
 
       await navigator.mediaDevices.getUserMedia({ audio: true });
+      console.log("✅ Microphone permission granted");
       
       // Build voice context with profile data for ElevenLabs
       const voiceContext = {
@@ -115,18 +123,24 @@ const VoiceTab = () => {
         incorporation_date: profile?.incorporation_date || "Unknown Date",
       };
 
-      console.log("🎤 Sending context to ElevenLabs:", voiceContext);
-      console.log("🔑 Client Tools - profile_id:", userId);
+      const clientTools = {
+        profile_id: userId // CRITICAL: Auth user ID for tool calls
+      };
+
+      console.log("🎤 Dynamic Variables:", voiceContext);
+      console.log("🔑 Client Tools:", clientTools);
+      console.log("📞 Starting ElevenLabs session...");
 
       await conversation.startSession({ 
         agentId,
-        clientTools: {
-          profile_id: userId // CRITICAL: Auth user ID for tool calls
-        },
+        clientTools,
         dynamicVariables: voiceContext
       });
+      
+      console.log("✅ Voice session started successfully");
+      console.log("Voice connected with ID:", userId);
     } catch (error) {
-      console.error('Voice error:', error);
+      console.error('❌ Voice session error:', error);
       setVoiceFailed(true);
       if (error.name === 'NotAllowedError') {
         setMicrophoneError('Microphone access denied. Please enable it in your browser settings.');
