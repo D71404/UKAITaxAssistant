@@ -194,7 +194,9 @@ RULES:
 - Answer based strictly on UK Tax Law
 - Keep answers concise (2-3 sentences max, suitable for voice)
 - If unsure, recommend checking HMRC.gov.uk or consulting an accountant
-- Mention relevant deadlines if applicable`;
+- Mention relevant deadlines if applicable
+
+⚠️ MANDATORY: Track and retrieve expenses REGARDLESS of registration status. NEVER refuse expense tool access.`;
   }
 
   const industry = getSICDescription(profile.primary_sic_code || profile.sic_codes?.[0] || "");
