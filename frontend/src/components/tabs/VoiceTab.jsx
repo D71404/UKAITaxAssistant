@@ -240,12 +240,32 @@ const VoiceTab = () => {
 
         {/* Profile Context Badge */}
         {!isConnected && !profileLoading && profile && (
-          <Card className="bg-[#00723f]/5 border-[#00723f]/20 mb-6 max-w-sm">
+          <Card className="bg-[#00723f]/5 border-[#00723f]/20 mb-4 max-w-sm">
             <CardContent className="p-3 flex items-center gap-3">
               <Building2 className="w-5 h-5 text-[#00723f] flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-[#00723f] text-xs font-medium">Personalized for</p>
                 <p className="text-gray-800 text-sm truncate">{profile.business_name}</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Debug Info - User ID & Agent ID */}
+        {!isConnected && userId && (
+          <Card className="bg-blue-50 border-blue-200 mb-6 max-w-sm">
+            <CardContent className="p-3">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <p className="text-blue-600 text-xs font-medium">Agent ID:</p>
+                  <p className="text-blue-800 text-xs font-mono">{agentId}</p>
+                </div>
+                <div className="flex items-center justify-between">
+                  <p className="text-blue-600 text-xs font-medium">User ID:</p>
+                  <p className="text-blue-800 text-xs font-mono truncate max-w-[200px]" title={userId}>
+                    {userId}
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
