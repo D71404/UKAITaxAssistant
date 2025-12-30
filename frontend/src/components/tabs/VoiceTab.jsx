@@ -18,6 +18,7 @@ const VoiceTab = () => {
   const [voiceFailed, setVoiceFailed] = useState(false);
   const [microphoneError, setMicrophoneError] = useState('');
   const [profile, setProfile] = useState(null);
+  const [userId, setUserId] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [voiceDetected, setVoiceDetected] = useState(false);
 
@@ -30,6 +31,8 @@ const VoiceTab = () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
+          setUserId(user.id); // Store auth user ID
+          
           const { data, error } = await supabase
             .from('profiles')
             .select('*')
