@@ -22,8 +22,8 @@ const VoiceTab = () => {
   const [profileLoading, setProfileLoading] = useState(true);
   const [voiceDetected, setVoiceDetected] = useState(false);
 
-  // ElevenLabs Agent ID
-  const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID;
+  // ElevenLabs Agent ID - Direct configuration
+  const agentId = "9001kcyq8mpcfxb91pyte6b96hd2";
 
   // Fetch user profile on mount
   useEffect(() => {
@@ -32,6 +32,7 @@ const VoiceTab = () => {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
           setUserId(user.id); // Store auth user ID
+          console.log("✅ Current User ID:", user.id); // DEBUG
           
           const { data, error } = await supabase
             .from('profiles')
@@ -41,10 +42,15 @@ const VoiceTab = () => {
           
           if (data && !error) {
             setProfile(data);
+            console.log("✅ Profile loaded:", data.business_name); // DEBUG
+          } else {
+            console.warn("⚠️ No profile found for user:", user.id);
           }
+        } else {
+          console.error("❌ No authenticated user found");
         }
       } catch (err) {
-        console.error('Error loading profile for voice:', err);
+        console.error('❌ Error loading profile for voice:', err);
       } finally {
         setProfileLoading(false);
       }
