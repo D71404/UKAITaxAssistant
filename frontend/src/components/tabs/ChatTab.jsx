@@ -14,23 +14,60 @@ import {
 const ChatTab = () => {
   const location = useLocation();
   const fileInputRef = useRef(null);
+  const messagesEndRef = useRef(null);
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [voiceFailed, setVoiceFailed] = useState(false);
   const [microphoneError, setMicrophoneError] = useState('');
   const [uploadedFile, setUploadedFile] = useState(null);
   const [userId, setUserId] = useState(null);
 
-  // Fetch current user on mount
+  // Auto-scroll to bottom when messages change
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   useEffect(() => {
-    const fetchUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setUserId(user.id);
+    scrollToBottom();
+  }, [messages]);
+
+  // Fetch current user and chat history on mount
+  useEffect(() => {
+    const fetchUserAndHistory = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          setUserId(user.id);
+          
+          // Fetch chat history
+          const { data: history, error } = await supabase
+            .from('chat_history')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: true });
+
+          if (error) {
+            console.error('Error fetching chat history:', error);
+          } else if (history && history.length > 0) {
+            // Map database format to UI format
+            const loadedMessages = history.map((msg) => ({
+              role: msg.role, // 'user' or 'assistant'
+              content: msg.content,
+              timestamp: new Date(msg.created_at),
+            }));
+            setMessages(loadedMessages);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user/history:', error);
+      } finally {
+        setIsLoadingHistory(false);
       }
     };
-    fetchUser();
+
+    fetchUserAndHistory();
   }, []);
 
   // Handle prefilled message from navigation state
