@@ -234,7 +234,7 @@ const VoiceTab = () => {
         {/* Main Action Button */}
         <Button
           onClick={isConnected ? endVoiceSession : startVoiceSession}
-          disabled={isConnecting}
+          disabled={isConnecting || profileLoading || !userId}
           size="lg"
           className={`rounded-full h-16 px-8 shadow-lg transition-all ${
             isConnected
@@ -247,6 +247,11 @@ const VoiceTab = () => {
             <>
               <Loader2 className="w-5 h-5 animate-spin mr-2" />
               Connecting...
+            </>
+          ) : profileLoading ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin mr-2" />
+              Loading...
             </>
           ) : isConnected ? (
             <>
