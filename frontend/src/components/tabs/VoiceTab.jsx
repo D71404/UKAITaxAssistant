@@ -23,7 +23,7 @@ const VoiceTab = () => {
   const [voiceDetected, setVoiceDetected] = useState(false);
 
   // ElevenLabs Agent ID - Direct configuration
-  const agentId = "9001kcyq8mpcfxb91pyte6b96hd2";
+  const agentId = "agent_9001kcyq8mpcfxb91pyte6b96hd2";
 
   // Fetch user profile on mount
   useEffect(() => {
@@ -117,6 +117,7 @@ const VoiceTab = () => {
       
       // Build voice context with profile data for ElevenLabs
       const voiceContext = {
+        user_id: userId, // CRITICAL: For ElevenLabs {{user_id}} variable
         company_name: profile?.business_name || "Unknown Company",
         sic_code: profile?.sic_codes?.[0] || "General Business",
         vat_status: profile?.is_vat_registered ? "VAT Registered" : "Not VAT Registered",
