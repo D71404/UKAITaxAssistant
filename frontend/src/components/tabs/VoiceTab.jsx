@@ -83,6 +83,12 @@ const VoiceTab = () => {
       return;
     }
 
+    if (!userId) {
+      setMicrophoneError('User not authenticated. Please refresh the page.');
+      setVoiceFailed(true);
+      return;
+    }
+
     setVoiceFailed(false);
     setMicrophoneError('');
 
@@ -101,13 +107,16 @@ const VoiceTab = () => {
         sic_code: profile?.sic_codes?.[0] || "General Business",
         vat_status: profile?.is_vat_registered ? "VAT Registered" : "Not VAT Registered",
         incorporation_date: profile?.incorporation_date || "Unknown Date",
-        profile_id: profile?.id // CRITICAL: Needed for the Tool lookup
       };
 
       console.log("🎤 Sending context to ElevenLabs:", voiceContext);
+      console.log("🔑 Client Tools - profile_id:", userId);
 
       await conversation.startSession({ 
         agentId,
+        clientTools: {
+          profile_id: userId // CRITICAL: Auth user ID for tool calls
+        },
         dynamicVariables: voiceContext
       });
     } catch (error) {
@@ -121,7 +130,7 @@ const VoiceTab = () => {
         setMicrophoneError(error.message || 'Could not start voice session');
       }
     }
-  }, [agentId, conversation, profile]);
+  }, [agentId, conversation, profile, userId]);
 
   const endVoiceSession = useCallback(async () => {
     try {
