@@ -257,19 +257,21 @@ const VoiceTab = () => {
           </Card>
         )}
 
-        {/* Debug Info - User ID & Agent ID */}
+        {/* Debug Info - Agent ID & Profile ID */}
         {!isConnected && (userId || profile) && (
           <Card className="bg-blue-50 border-blue-200 mb-6 max-w-sm">
             <CardContent className="p-3">
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <p className="text-blue-600 text-xs font-medium">Agent ID:</p>
-                  <p className="text-blue-800 text-xs font-mono">{agentId}</p>
+                  <p className="text-blue-800 text-xs font-mono truncate max-w-[200px]" title={agentId}>
+                    {agentId}
+                  </p>
                 </div>
                 <div className="flex items-center justify-between">
                   <p className="text-blue-600 text-xs font-medium">Profile ID:</p>
                   <p className="text-blue-800 text-xs font-mono truncate max-w-[200px]" title={profile?.id || userId}>
-                    {profile?.id || userId}
+                    {profile?.id || userId || 'Loading...'}
                   </p>
                 </div>
                 {profile?.id && userId && profile.id !== userId && (
@@ -280,6 +282,12 @@ const VoiceTab = () => {
                     </p>
                   </div>
                 )}
+                <div className="flex items-center justify-between border-t border-blue-200 pt-1 mt-1">
+                  <p className="text-green-600 text-xs font-medium">Source:</p>
+                  <p className="text-green-800 text-xs">
+                    {agentId === process.env.REACT_APP_ELEVENLABS_AGENT_ID ? '🌐 ENV Variable' : '⚙️ Fallback'}
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
