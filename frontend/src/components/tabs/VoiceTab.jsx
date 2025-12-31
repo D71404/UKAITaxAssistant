@@ -117,7 +117,8 @@ const VoiceTab = () => {
       
       // Build voice context with profile data for ElevenLabs
       const voiceContext = {
-        user_id: userId, // CRITICAL: For ElevenLabs {{user_id}} variable
+        // We send profile.id because the backend queries the 'id' column
+        user_id: profile?.id || userId,
         company_name: profile?.business_name || "Unknown Company",
         sic_code: profile?.sic_codes?.[0] || "General Business",
         vat_status: profile?.is_vat_registered ? "VAT Registered" : "Not VAT Registered",
@@ -125,7 +126,7 @@ const VoiceTab = () => {
       };
 
       const clientTools = {
-        profile_id: userId // CRITICAL: Auth user ID for tool calls
+        profile_id: profile?.id || userId // CRITICAL: Database profile ID for tool calls
       };
 
       console.log("🎤 Dynamic Variables:", voiceContext);
@@ -139,7 +140,7 @@ const VoiceTab = () => {
       });
       
       console.log("✅ Voice session started successfully");
-      console.log("Voice connected with ID:", userId);
+      console.log("Voice connected with profile ID:", profile?.id || userId);
     } catch (error) {
       console.error('❌ Voice session error:', error);
       setVoiceFailed(true);
