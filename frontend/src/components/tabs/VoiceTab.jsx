@@ -254,7 +254,7 @@ const VoiceTab = () => {
         )}
 
         {/* Debug Info - User ID & Agent ID */}
-        {!isConnected && userId && (
+        {!isConnected && (userId || profile) && (
           <Card className="bg-blue-50 border-blue-200 mb-6 max-w-sm">
             <CardContent className="p-3">
               <div className="space-y-1">
@@ -263,11 +263,19 @@ const VoiceTab = () => {
                   <p className="text-blue-800 text-xs font-mono">{agentId}</p>
                 </div>
                 <div className="flex items-center justify-between">
-                  <p className="text-blue-600 text-xs font-medium">User ID:</p>
-                  <p className="text-blue-800 text-xs font-mono truncate max-w-[200px]" title={userId}>
-                    {userId}
+                  <p className="text-blue-600 text-xs font-medium">Profile ID:</p>
+                  <p className="text-blue-800 text-xs font-mono truncate max-w-[200px]" title={profile?.id || userId}>
+                    {profile?.id || userId}
                   </p>
                 </div>
+                {profile?.id && userId && profile.id !== userId && (
+                  <div className="flex items-center justify-between border-t border-blue-200 pt-1 mt-1">
+                    <p className="text-blue-500 text-xs font-medium">Auth ID:</p>
+                    <p className="text-blue-700 text-xs font-mono truncate max-w-[200px]" title={userId}>
+                      {userId}
+                    </p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
