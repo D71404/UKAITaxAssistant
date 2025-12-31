@@ -22,17 +22,17 @@ const VoiceTab = () => {
   const [profileLoading, setProfileLoading] = useState(true);
   const [voiceDetected, setVoiceDetected] = useState(false);
 
-  // ElevenLabs Agent ID - Direct configuration
-  const agentId = "agent_9001kcyq8mpcfxb91pyte6b96hd2";
+  // ElevenLabs Agent ID - Fetch from environment variable
+  const agentId = process.env.REACT_APP_ELEVENLABS_AGENT_ID || "agent_9001kcyq8mpcfxb91pyte6b96hd2";
 
-  // Fetch user profile on mount
+  // Fetch user profile on mount and when component updates
   useEffect(() => {
     const loadProfile = async () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
+          console.log("✅ Auth User ID:", user.id);
           setUserId(user.id); // Store auth user ID
-          console.log("✅ Current User ID:", user.id); // DEBUG
           
           const { data, error } = await supabase
             .from('profiles')
@@ -42,7 +42,8 @@ const VoiceTab = () => {
           
           if (data && !error) {
             setProfile(data);
-            console.log("✅ Profile loaded:", data.business_name); // DEBUG
+            console.log("✅ Profile loaded:", data.business_name);
+            console.log("✅ Profile ID (for tools):", data.id);
           } else {
             console.warn("⚠️ No profile found for user:", user.id);
           }
@@ -57,6 +58,11 @@ const VoiceTab = () => {
     };
     
     loadProfile();
+    
+    // Set up interval to refresh profile data every 30 seconds
+    const intervalId = setInterval(loadProfile, 30000);
+    
+    return () => clearInterval(intervalId);
   }, []);
 
   // ElevenLabs Conversation Hook
