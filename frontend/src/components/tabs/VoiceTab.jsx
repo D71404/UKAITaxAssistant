@@ -115,43 +115,22 @@ const VoiceTab = () => {
       await navigator.mediaDevices.getUserMedia({ audio: true });
       console.log("✅ Microphone permission granted");
       
-      // Build conversation configuration with explicit system prompt
+      // Build conversation configuration with dynamic variables
+      // WE ONLY SEND VARIABLES NOW. THE PROMPT COMES FROM THE DASHBOARD.
       const conversationConfig = {
         dynamic_variables: {
-          user_id: profile?.id || userId, // Database profile ID
+          user_id: profile?.id || userId,
           company_name: profile?.business_name || "Unknown Company",
           sic_code: profile?.sic_codes?.[0] || "General Business",
           vat_status: profile?.is_vat_registered ? "VAT Registered" : "Not VAT Registered",
           incorporation_date: profile?.incorporation_date || "Unknown Date",
-        },
-        system_prompt: {
-          prompt: `You are TaxWhisper, a helpful UK tax accountant assistant.
-
-CRITICAL INSTRUCTIONS:
-- You have access to the user's profile_id, which is {{user_id}}
-- When the user asks about their expenses, spending, or wants to log a transaction, you MUST call the appropriate tool
-- For logging expenses: Call 'process_expense' tool and pass {{user_id}} into the 'profile_id' argument
-- For checking spending: Call 'get_expenses' tool and pass {{user_id}} into the 'profile_id' argument
-- DO NOT ask the user for their ID - you already have it as {{user_id}}
-- DO NOT invent or make up IDs - always use {{user_id}}
-
-Company Context:
-- Company: {{company_name}}
-- Industry: {{sic_code}}
-- VAT Status: {{vat_status}}
-- Incorporated: {{incorporation_date}}
-
-When responding:
-1. Be concise and professional
-2. Cite HMRC guidelines when giving tax advice
-3. Use the tools to access real data - don't make assumptions
-4. Confirm actions (e.g., "I've logged that £50 expense for you")`
         }
+        // REMOVED: system_prompt - Agent uses Live Dashboard configuration
       };
 
       console.log("🎤 Conversation Config Override:", conversationConfig);
       console.log("🔑 Profile ID being passed:", profile?.id || userId);
-      console.log("📞 Starting ElevenLabs session...");
+      console.log("📞 Starting ElevenLabs session with dashboard prompt...");
 
       await conversation.startSession({ 
         agentId,
